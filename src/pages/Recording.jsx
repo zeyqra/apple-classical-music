@@ -1,69 +1,61 @@
 import { useParams } from 'react-router-dom'
-import { useEffect, useState } from 'react'
 import api from '../api.js'
-import Menu from '../components/Menu.jsx'
-import TracksGrouped from '../components/TracksGrouped.jsx'
 import { useActions, useQuery, useStatus } from '../hooks.js'
-import { usePlayer } from '../PlayerContext.jsx'
 
 const Work = () => {
-  const { id: work_id } = useParams()
-  const { result } = useQuery({ queryFn: api.recording, params: { id: work_id } })
+  const id = Number(useParams().id)
+  const { result } = useQuery({ queryFn: api.recording, params: { id } })
   const {
-    id,
-    title = '',
-    composer_id,
-    composer_name = '',
-    choice_album = {},
-    recordings = [],
-    relatives = [],
+    work_title = '',
+    albums = [],
+    composer: { id: composer_id, name: composer_name } = {},
+    composer,
+    performers = [],
   } = result || {}
 
   const { isFavourite } = useStatus()
-  const { handleFavourite, handleUnfavourite, handleFetchTracksPlay, handleNavigateTo } =
-    useActions()
+  const { handleFavourite, handleUnfavourite, handleNavigateTo } = useActions()
+
+  const artists = [{ ...composer, roles: ['Composer'] }, ...performers]
 
   return (
     <div>
-      {/* 作品信息 */}
+      {/* 录音信息 */}
       <div className="flex">
         <div>
-          <div>{composer_name}</div>
-          <div>{title}</div>
+          <div>
+            <span>{composer_name}</span>: <span>{work_title}</span>
+          </div>
+          <div>
+            {performers.map(pfm => (
+              <span key={pfm.id}>{pfm.name} </span>
+            ))}
+          </div>
         </div>
-        {!isFavourite({ id, type: 'work' }) && (
-          <button onClick={() => handleFavourite({ id, type: 'work' })}>Favourite</button>
+        {!isFavourite({ id, type: 'recording' }) && (
+          <button onClick={() => handleFavourite({ id, type: 'recording' })}>Favourite</button>
         )}
-        {!!isFavourite({ id, type: 'work' }) && (
-          <button onClick={() => handleUnfavourite({ id, type: 'work' })}>Unfavourite</button>
+        {!!isFavourite({ id, type: 'recording' }) && (
+          <button onClick={() => handleUnfavourite({ id, type: 'recording' })}>Unfavourite</button>
         )}
-      </div>
-      {/* 推荐专辑 */}
-      <h1>Choice Album</h1>
-      <div className="flex">
-        <div>{choice_album.title}</div>
-        <button onClick={() => handleFetchTracksPlay({ type: 'album', id: choice_album.id })}>
-          ▶
-        </button>
       </div>
 
       {/* 热门录音 */}
-      <h1>Hot Recordings</h1>
+      <h1>Albums</h1>
       <div>
-        {recordings.map(({ id, performers }) => (
-          <div key={id} onClick={() => handleNavigateTo({ type: 'recording', id })}>
-            {performers.map(pfm => pfm.name).join('、')}
+        {albums.map(({ id, title, track_count }) => (
+          <div key={id} onClick={() => handleNavigateTo({ type: 'album', id })}>
+            {title} [track_count: {track_count}]
           </div>
         ))}
       </div>
 
-      {/* 相关作品 */}
-      <h1>Relative Wroks</h1>
+      {/* Listen in this recording */}
+      <h1>Artists</h1>
       <div>
-        {relatives.map(({ id, title, composer_id, composer_name }) => (
-          <div key={id}>
-            <div>{composer_name}</div>
-            <div>{title}</div>
+        {artists.slice(0, 5).map(({ id, name, roles }) => (
+          <div key={id} onClick={() => handleNavigateTo({ type: 'artist', id })}>
+            <span>{name}</span> <span>({roles.map(r => r).join(', ')})</span>
           </div>
         ))}
       </div>
