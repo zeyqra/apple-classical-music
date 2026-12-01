@@ -71,16 +71,15 @@ export default {
   // 收藏作品
   favouriteWork: data => put('/favourite/work', data),
   unfavouriteWork: data => del('/favourite/work', data),
-  // 收藏录音
-  // favouriteRecording: data => put('/favourite/recording', data),
-  // unfavouriteRecording: data => del('/favourite/recording', data),
-  // // 收藏录音
-  // favouriteRecording: data => put('/favourite/recording', data),
-  // unfavouriteRecording: data => del('/favourite/recording', data),
+  // 收藏艺术家
+  favouriteArtist: data => put('/favourite/artist', data),
+  unfavouriteArtist: data => del('/favourite/artist', data),
   // 作品详情
   work: params => get(`/work/${params.id}`),
   // 录音详情
   recording: params => get(`/recording/${params.id}`),
+  // 艺术家详情
+  artist: params => get(`/artist/${params.id}`),
   // 资料库曲目
   libraryTracks: () => get('/library/tracks'),
   // 收藏专辑列表

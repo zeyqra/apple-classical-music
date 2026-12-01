@@ -87,6 +87,7 @@ const useStore = create((set, get) => ({
   favouritePlaylistIds: new Set(),
   favouriteRecordingIds: new Set(),
   favouriteWorkIds: new Set(),
+  favouriteArtistsIds: new Set(),
 
   setRelations: async () => {
     const {
@@ -96,6 +97,7 @@ const useStore = create((set, get) => ({
       favouritePlaylistIds,
       favouriteRecordingIds,
       favouriteWorkIds,
+      favouriteArtistsIds,
     } = await api.relations()
 
     set({
@@ -106,6 +108,7 @@ const useStore = create((set, get) => ({
       favouritePlaylistIds: new Set(favouritePlaylistIds),
       favouriteRecordingIds: new Set(favouriteRecordingIds),
       favouriteWorkIds: new Set(favouriteWorkIds),
+      favouriteArtistsIds: new Set(favouriteArtistsIds),
     })
   },
 
@@ -203,6 +206,18 @@ const useStore = create((set, get) => ({
     const favouriteWorkIds = await api.unfavouriteWork(data)
 
     set({ favouriteWorkIds: new Set(favouriteWorkIds) })
+  },
+
+  favouriteArtist: async data => {
+    const favouriteArtistIds = await api.favouriteArtist(data)
+
+    set({ favouriteArtistIds: new Set(favouriteArtistIds) })
+  },
+
+  unfavouriteArtist: async data => {
+    const favouriteArtistIds = await api.unfavouriteArtist(data)
+
+    set({ favouriteArtistIds: new Set(favouriteArtistIds) })
   },
 
   createdPlaylists: [],

@@ -1,32 +1,24 @@
 import { useParams } from 'react-router-dom'
-import { useEffect, useState } from 'react'
 import api from '../api.js'
 import Menu from '../components/Menu.jsx'
 import TracksGrouped from '../components/TracksGrouped.jsx'
-import { useActions, useStatus } from '../hooks.js'
+import { useActions, useQuery, useStatus } from '../hooks.js'
 import { usePlayer } from '../PlayerContext.jsx'
 
 const Album = () => {
-  const { id: album_id } = useParams()
+  const id = Number(useParams().id)
+  const { result } = useQuery({ queryFn: api.album, params: { id } })
 
-  const [album, setAlbum] = useState({})
-  const { id, tracks = [], title = '', performers = [] } = album
+  const { tracks = [], title = '', performers = [], composers = [] } = result || {}
   const { setQueuePlay } = usePlayer()
   const { isInLibrary } = useStatus()
-  const { handleAddToLibrary } = useActions()
-
-  const fetchAlbum = async () => {
-    const result = await api.album({ id: album_id })
-    setAlbum(result)
-  }
-
-  useEffect(() => {
-    fetchAlbum()
-  }, [])
+  const { handleAddToLibrary, handleNavigateTo } = useActions()
 
   const handlePlayClick = ({ index }) => {
-    setQueuePlay({ queue: album.tracks, index })
+    setQueuePlay({ queue: tracks, index })
   }
+
+  const artists = composers.map(c => ({ ...c, roles: ['Composer'] })).concat(performers)
 
   return (
     <div>
@@ -41,12 +33,21 @@ const Album = () => {
           )}
           <Menu
             actions={['LIBRARY', 'PLAYLIST', 'FAVOURITE']}
-            target={{ ...album, type: 'album' }}
+            target={{ ...result, type: 'album' }}
           />
         </div>
       </div>
       {/* 专辑曲目 */}
       <TracksGrouped tracks={tracks} hasToAlbum={false} onTrackPlay={handlePlayClick} />
+      {/* Listen in this album */}
+      <h1>Artists</h1>
+      <div>
+        {artists.slice(0, 5).map(({ id, name, roles }) => (
+          <div key={id} onClick={() => handleNavigateTo({ type: 'artist', id })}>
+            <span>{name}</span> <span>({roles.map(r => r).join(', ')})</span>
+          </div>
+        ))}
+      </div>
     </div>
   )
 }
