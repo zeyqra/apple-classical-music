@@ -54,7 +54,11 @@ const Work = () => {
       <h1>Artists</h1>
       <div>
         {artists.slice(0, 5).map(({ id, name, roles }) => (
-          <div key={id} onClick={() => handleNavigateTo({ type: 'artist', id })}>
+          <div
+            key={id}
+            onClick={() =>
+              handleNavigateTo({ type: roles[0] === 'Composer' ? 'composer' : 'performer', id })
+            }>
             <span>{name}</span> <span>({roles.map(r => r).join(', ')})</span>
           </div>
         ))}

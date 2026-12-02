@@ -8,7 +8,8 @@ import Album from './pages/Album'
 import Playlist from './pages/Playlist'
 import Work from './pages/Work'
 import Recording from './pages/Recording'
-// import PlaylistsCreated from './pages/PlaylistsCreated'
+import Composer from './pages/Composer'
+import Performer from './pages/Performer'
 
 const router = createBrowserRouter([
   {
@@ -35,10 +36,14 @@ const router = createBrowserRouter([
         path: '/recording/:id',
         element: <Recording />,
       },
-      // {
-      //   path: '/playlists',
-      //   element: <PlaylistsCreated />,
-      // },
+      {
+        path: '/composer/:id',
+        element: <Composer />,
+      },
+      {
+        path: '/performer/:id',
+        element: <Performer />,
+      },
     ],
   },
 ])

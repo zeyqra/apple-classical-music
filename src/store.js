@@ -87,7 +87,8 @@ const useStore = create((set, get) => ({
   favouritePlaylistIds: new Set(),
   favouriteRecordingIds: new Set(),
   favouriteWorkIds: new Set(),
-  favouriteArtistsIds: new Set(),
+  favouriteComposerIds: new Set(),
+  favouritePerformerIds: new Set(),
 
   setRelations: async () => {
     const {
@@ -97,7 +98,8 @@ const useStore = create((set, get) => ({
       favouritePlaylistIds,
       favouriteRecordingIds,
       favouriteWorkIds,
-      favouriteArtistsIds,
+      favouriteComposerIds,
+      favouritePerformerIds,
     } = await api.relations()
 
     set({
@@ -108,7 +110,8 @@ const useStore = create((set, get) => ({
       favouritePlaylistIds: new Set(favouritePlaylistIds),
       favouriteRecordingIds: new Set(favouriteRecordingIds),
       favouriteWorkIds: new Set(favouriteWorkIds),
-      favouriteArtistsIds: new Set(favouriteArtistsIds),
+      favouriteComposerIds: new Set(favouriteComposerIds),
+      favouritePerformerIds: new Set(favouritePerformerIds),
     })
   },
 
@@ -208,16 +211,28 @@ const useStore = create((set, get) => ({
     set({ favouriteWorkIds: new Set(favouriteWorkIds) })
   },
 
-  favouriteArtist: async data => {
-    const favouriteArtistIds = await api.favouriteArtist(data)
+  favouriteComposer: async data => {
+    const favouriteComposerIds = await api.favouriteComposer(data)
 
-    set({ favouriteArtistIds: new Set(favouriteArtistIds) })
+    set({ favouriteComposerIds: new Set(favouriteComposerIds) })
   },
 
-  unfavouriteArtist: async data => {
-    const favouriteArtistIds = await api.unfavouriteArtist(data)
+  unfavouriteComposer: async data => {
+    const favouriteComposerIds = await api.unfavouriteComposer(data)
 
-    set({ favouriteArtistIds: new Set(favouriteArtistIds) })
+    set({ favouriteComposerIds: new Set(favouriteComposerIds) })
+  },
+
+  favouritePerformer: async data => {
+    const favouritePerformerIds = await api.favouritePerformer(data)
+
+    set({ favouritePerformerIds: new Set(favouritePerformerIds) })
+  },
+
+  unfavouritePerformer: async data => {
+    const favouritePerformerIds = await api.unfavouritePerformer(data)
+
+    set({ favouritePerformerIds: new Set(favouritePerformerIds) })
   },
 
   createdPlaylists: [],
