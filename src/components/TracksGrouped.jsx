@@ -19,7 +19,7 @@ const TracksGrouped = ({ tracks: orgTracks, hasToAlbum = true, onTrackPlay }) =>
               {/* 录音信息 */}
               <div className="flex">
                 <div>
-                  <div>
+                  <div className="font-semibold">
                     <span onClick={() => handleNavigateTo({ type: 'composer', id: composer_id })}>
                       {composer_name}
                     </span>
@@ -28,7 +28,7 @@ const TracksGrouped = ({ tracks: orgTracks, hasToAlbum = true, onTrackPlay }) =>
                       {work_title}
                     </span>
                   </div>
-                  <div>{performers.map(p => p.name).join(' / ')}</div>
+                  <div className="text-zinc-600">{performers.map(p => p.name).join(' / ')}</div>
                 </div>
                 <Menu
                   actions={['FAVOURITE']}

@@ -1,6 +1,8 @@
 import { useParams } from 'react-router-dom'
 import api from '../api.js'
 import { useActions, useQuery, useStatus } from '../hooks.js'
+import AlbumList from '../components/AlbumList.jsx'
+import ArtistList from '../components/ArtistList.jsx'
 
 const Work = () => {
   const id = Number(useParams().id)
@@ -23,10 +25,10 @@ const Work = () => {
       {/* 录音信息 */}
       <div className="flex">
         <div>
-          <div>
+          <div className="text-lg">
             <span>{composer_name}</span>: <span>{work_title}</span>
           </div>
-          <div>
+          <div className="text-lg font-semibold">
             {performers.map(pfm => (
               <span key={pfm.id}>{pfm.name} </span>
             ))}
@@ -40,29 +42,13 @@ const Work = () => {
         )}
       </div>
 
-      {/* 热门录音 */}
-      <h1>Albums</h1>
-      <div>
-        {albums.map(({ id, title, track_count }) => (
-          <div key={id} onClick={() => handleNavigateTo({ type: 'album', id })}>
-            {title} [track_count: {track_count}]
-          </div>
-        ))}
-      </div>
+      {/* 包含此录音的专辑 */}
+      <h1 className="font-semibold">Listen In Albums:</h1>
+      <AlbumList list={albums} />
 
       {/* Listen in this recording */}
-      <h1>Artists</h1>
-      <div>
-        {artists.slice(0, 5).map(({ id, name, roles }) => (
-          <div
-            key={id}
-            onClick={() =>
-              handleNavigateTo({ type: roles[0] === 'Composer' ? 'composer' : 'performer', id })
-            }>
-            <span>{name}</span> <span>({roles.map(r => r).join(', ')})</span>
-          </div>
-        ))}
-      </div>
+      <h1 className="font-semibold">Artists In This Recording:</h1>
+      <ArtistList list={artists} />
     </div>
   )
 }

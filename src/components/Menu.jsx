@@ -28,7 +28,7 @@ const Menu = ({ actions, target }) => {
 
   return (
     <div className="inline-block">
-      <button onClick={handleTriggerClick}>menu</button>
+      <button onClick={handleTriggerClick}>...</button>
       {isOpen && (
         <div className="fixed bg-white border-2" style={{ left: xy.x + 5, top: xy.y + 5 }}>
           {actions.map(action => {

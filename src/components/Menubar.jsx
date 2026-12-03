@@ -5,7 +5,7 @@ const Menubar = () => {
     <div className="flex flex-col h-full">
       {/* logo + 搜索栏 */}
       <div className="sticky top-0">
-        <h1>Apple Classical Music</h1>
+        <h1>Apple Music Classical </h1>
       </div>
       <div className="overflow-y-auto">
         <div className="flex flex-col">

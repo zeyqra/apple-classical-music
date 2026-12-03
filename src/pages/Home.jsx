@@ -1,9 +1,12 @@
-import MixList from '../components/MixList'
+import api from '../api'
+import MediaList from '../components/MediaList'
+import { useQuery } from '../hooks'
 
 const Home = () => {
+  const { result } = useQuery({ queryFn: api.mixlist })
   return (
     <div>
-      <MixList></MixList>
+      <MediaList list={result || []} />
     </div>
   )
 }

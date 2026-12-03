@@ -2,6 +2,7 @@ import { useParams } from 'react-router-dom'
 import api from '../api.js'
 import Menu from '../components/Menu.jsx'
 import TracksGrouped from '../components/TracksGrouped.jsx'
+import ArtistList from '../components/ArtistList.jsx'
 import { useActions, useQuery, useStatus } from '../hooks.js'
 import { usePlayer } from '../PlayerContext.jsx'
 
@@ -25,11 +26,11 @@ const Album = () => {
       {/* 专辑信息 */}
       <div className="flex">
         <div>
-          <div>{title}</div>
-          <div>{performers.map(p => p.name).join(' / ')}</div>
+          <div className="text-lg font-semibold">{title}</div>
+          <div className="text-lg">{performers.map(p => p.name).join(' / ')}</div>
           <button onClick={() => handlePlayClick({ index: 0 })}>▶ </button>
           {!isInLibrary({ id, type: 'album' }) && (
-            <button onClick={() => handleAddToLibrary({ id, type: 'album' })}>Add </button>
+            <button onClick={() => handleAddToLibrary({ id, type: 'album' })}>+ </button>
           )}
           <Menu
             actions={['LIBRARY', 'PLAYLIST', 'FAVOURITE']}
@@ -40,13 +41,9 @@ const Album = () => {
       {/* 专辑曲目 */}
       <TracksGrouped tracks={tracks} hasToAlbum={false} onTrackPlay={handlePlayClick} />
       {/* Listen in this album */}
-      <h1>Artists</h1>
+      <h1 className="font-semibold">Artists In Album:</h1>
       <div>
-        {artists.slice(0, 5).map(({ id, name, roles }) => (
-          <div key={id} onClick={() => handleNavigateTo({ type: 'artist', id })}>
-            <span>{name}</span> <span>({roles.map(r => r).join(', ')})</span>
-          </div>
-        ))}
+        <ArtistList list={artists.slice(0, 5)} />
       </div>
     </div>
   )
