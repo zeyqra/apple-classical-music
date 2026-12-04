@@ -6,9 +6,11 @@ const AlbumList = ({ list }) => {
 
   return (
     <div>
-      {list.map(({ id, title }) => (
+      {list.map(({ id, title, performers = [] }) => (
         <div key={id}>
-          <span onClick={() => handleNavigateTo({ type: 'album', id })}>{title} </span>
+          <span onClick={() => handleNavigateTo({ type: 'album', id })}>
+            {title} ({performers.map(p => p.name).join(', ')})
+          </span>
           <button onClick={() => handleFetchTracksPlay({ type: 'album', id })}>▶ </button>
           <Menu
             actions={['PLAY', 'LIBRARY', 'PLAYLIST', 'FAVOURITE']}

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { createPortal } from 'react-dom'
 import useStore from '../store'
 import { useActions, useStatus } from '../hooks'
 
@@ -29,50 +30,56 @@ const Menu = ({ actions, target }) => {
   return (
     <div className="inline-block">
       <button onClick={handleTriggerClick}>...</button>
-      {isOpen && (
-        <div className="fixed bg-white border-2" style={{ left: xy.x + 5, top: xy.y + 5 }}>
-          {actions.map(action => {
-            if (action === 'PLAY')
-              return <div onClick={() => handleFetchTracksPlay({ id, type })}>Play</div>
-            if (action === 'LIBRARY' && !isInLibrary({ id, type }))
-              return <div onClick={() => handleAddToLibrary({ id, type })}>Add to Library</div>
-            if (action === 'LIBRARY' && isInLibrary({ id, type }))
-              return (
-                <div onClick={() => handleRemoveFromLibrary({ id, type })}>Remove from Library</div>
-              )
-            if (action === 'PLAYLIST')
-              return (
-                <div>
-                  <div>Add to Playlist:</div>
-                  <div onClick={() => handleCreatePlaylist({ newPlaylistTitle })}>New Playlist</div>
-                  {createdPlaylists.map(p => (
-                    <div
-                      onClick={() => handleAddToPlaylist({ playlistId: p.id, id, type })}
-                      key={p.id}>
-                      {p.title}
+      {isOpen &&
+        createPortal(
+          <div className="fixed bg-white border-2" style={{ left: xy.x + 5, top: xy.y + 5 }}>
+            {actions.map(action => {
+              if (action === 'PLAY')
+                return <div onClick={() => handleFetchTracksPlay({ id, type })}>Play</div>
+              if (action === 'LIBRARY' && !isInLibrary({ id, type }))
+                return <div onClick={() => handleAddToLibrary({ id, type })}>Add to Library</div>
+              if (action === 'LIBRARY' && isInLibrary({ id, type }))
+                return (
+                  <div onClick={() => handleRemoveFromLibrary({ id, type })}>
+                    Remove from Library
+                  </div>
+                )
+              if (action === 'PLAYLIST')
+                return (
+                  <div>
+                    <div>Add to Playlist:</div>
+                    <div onClick={() => handleCreatePlaylist({ newPlaylistTitle })}>
+                      New Playlist
                     </div>
-                  ))}
-                </div>
-              )
-            if (action === 'TO_ALBUM')
-              return (
-                <div onClick={() => handleNavigateTo({ id: album_id, type: 'album' })}>
-                  To Album
-                </div>
-              )
-            if (action === 'TO_RECORDING')
-              return (
-                <div onClick={() => handleNavigateTo({ id: recording_id, type: 'recording' })}>
-                  To Recording
-                </div>
-              )
-            if (action === 'FAVOURITE' && !isFavourite({ id, type }))
-              return <div onClick={() => handleFavourite({ id, type })}>Favourite</div>
-            if (action === 'FAVOURITE' && isFavourite({ id, type }))
-              return <div onClick={() => handleUnfavourite({ id, type })}>Unfavourite</div>
-          })}
-        </div>
-      )}
+                    {createdPlaylists.map(p => (
+                      <div
+                        onClick={() => handleAddToPlaylist({ playlistId: p.id, id, type })}
+                        key={p.id}>
+                        {p.title}
+                      </div>
+                    ))}
+                  </div>
+                )
+              if (action === 'TO_ALBUM')
+                return (
+                  <div onClick={() => handleNavigateTo({ id: album_id, type: 'album' })}>
+                    To Album
+                  </div>
+                )
+              if (action === 'TO_RECORDING')
+                return (
+                  <div onClick={() => handleNavigateTo({ id: recording_id, type: 'recording' })}>
+                    To Recording
+                  </div>
+                )
+              if (action === 'FAVOURITE' && !isFavourite({ id, type }))
+                return <div onClick={() => handleFavourite({ id, type })}>Favourite</div>
+              if (action === 'FAVOURITE' && isFavourite({ id, type }))
+                return <div onClick={() => handleUnfavourite({ id, type })}>Unfavourite</div>
+            })}
+          </div>,
+          document.body
+        )}
     </div>
   )
 }

@@ -16,7 +16,7 @@ const useStore = create((set, get) => ({
     const oldId = state.queue[oldIndex]?.id
     const newId = queue[index]?.id
     if (oldId === newId && oldIndex === index) {
-      set(state => ({ sameIndexAndIdButReStart: state.sameIndexAndIdButReStart + 1 }))
+      set(state => ({ sameIndexAndIdButReStart: state.sameIndexAndIdButReStart + 1, queue }))
       return
     }
     set(() => ({ queue, index, isPlay: true }))

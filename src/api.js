@@ -1,37 +1,5 @@
 import { del, get, post, put } from './request'
 export default {
-  // albums: params => get('/albums', params),
-
-  // //  album: params => get(`/albums/${params.id}`)
-
-  // libraryTracks: () => get(`/library/tracks`),
-
-  // libraryTracksAdd: data => post(`/library/tracks`, data),
-
-  // libraryTracksRemove: data => del(`/library/tracks`, data),
-
-  // //  libraryAlbumTrackIds: params => get(`/library/albumTracks`, params)
-
-  // // 创建播放列表
-  // //  createPlaylist: data => post('/playlist/create', data)
-  // // 删除播放列表
-  // removePlaylist: data => del('/playlist/create', data),
-  // // 获取用户创建的播放列表
-  // playlistCreated: () => get('/playlist/create'),
-  // // 获取官方播放列表
-  // playlistOffical: () => get('/playlist/offical'),
-  // // 将曲目添加到播放列表
-  // // addTrackToPlaylist: data => post('/playlist/tracks', data),
-  // // 将曲目从播放列表移除
-  // removeTrackFromPlaylist: data => del('/playlist/tracks', data),
-  // // 获取播放列表详情
-  // // playlist: params => get(`/playlist/${params.id}`),
-  // // 收藏播放列表
-  // collectPlaylist: () => post('/playlist/collect'),
-  // // 获取用户收藏的播放列表
-  // playlistCollected: () => get('/playlist/collect'),
-
-  // =====================
   // 混合列表
   mixlist: () => get('/mixlist'),
   // 专辑详情
@@ -85,6 +53,8 @@ export default {
   composer: params => get(`/composer/${params.id}`),
   // 演奏者详情
   performer: params => get(`/performer/${params.id}`),
+  // 资料库专辑
+  libraryAlbums: () => get('/library/albums'),
   // 资料库曲目
   libraryTracks: () => get('/library/tracks'),
   // 收藏专辑列表

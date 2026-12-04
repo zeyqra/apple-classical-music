@@ -10,6 +10,8 @@ import Work from './pages/Work'
 import Recording from './pages/Recording'
 import Composer from './pages/Composer'
 import Performer from './pages/Performer'
+import LibraryAlbums from './pages/LibraryAlbums'
+import LibraryTracks from './pages/LibraryTracks'
 
 const router = createBrowserRouter([
   {
@@ -43,6 +45,14 @@ const router = createBrowserRouter([
       {
         path: '/performer/:id',
         element: <Performer />,
+      },
+      {
+        path: '/library/albums',
+        element: <LibraryAlbums />,
+      },
+      {
+        path: '/library/tracks',
+        element: <LibraryTracks />,
       },
     ],
   },

@@ -45,7 +45,7 @@ const Playlist = () => {
         </div>
       </div>
       {/* 专辑曲目 */}
-      <TracksGrouped tracks={tracks} onTrackPlay={handlePlayClick} />
+      <TracksGrouped tracks={tracks} />
     </div>
   )
 }

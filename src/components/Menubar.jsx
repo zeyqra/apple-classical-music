@@ -11,9 +11,9 @@ const Menubar = () => {
         <div className="flex flex-col">
           <NavLink to="/">主页</NavLink>
         </div>
-        {/* 媒体库 */}
-        {/* <div>
-          <div className="text-zinc-400">媒体库</div>
+        {/* 资料库 */}
+        <div>
+          <div className="text-zinc-400">资料库</div>
           <div>
             <div>
               <NavLink to="library/albums">专辑</NavLink>
@@ -22,7 +22,7 @@ const Menubar = () => {
               <NavLink to="library/tracks">曲目</NavLink>
             </div>
           </div>
-        </div> */}
+        </div>
         {/* 创建的播放列表 */}
         {/* <div className="mt-4">
           <div>

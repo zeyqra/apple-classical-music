@@ -1,10 +1,12 @@
 import { useActions, useStatus } from '../hooks'
+import { usePlayer } from '../PlayerContext'
 import { tracksGroupByRecording } from '../utils'
 import Menu from './Menu'
 
-const TracksGrouped = ({ tracks: orgTracks, hasToAlbum = true, onTrackPlay }) => {
+const TracksGrouped = ({ tracks: orgTracks, hasToAlbum = true }) => {
   const tracksGrouped = tracksGroupByRecording(orgTracks)
   const { handleAddToLibrary, handleNavigateTo } = useActions()
+  const { setQueuePlay } = usePlayer()
   const { isInLibrary } = useStatus()
   return (
     <div>
@@ -50,7 +52,10 @@ const TracksGrouped = ({ tracks: orgTracks, hasToAlbum = true, onTrackPlay }) =>
                   <div key={t.id}>
                     <span
                       onClick={() =>
-                        onTrackPlay({ index: orgTracks.findIndex(tk => tk.id === t.id) })
+                        setQueuePlay({
+                          index: orgTracks.findIndex(tk => tk.id === t.id),
+                          queue: orgTracks,
+                        })
                       }>
                       ▶
                     </span>

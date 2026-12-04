@@ -1,29 +1,37 @@
 import { useQuery } from '../hooks.js'
-import { libraryTracks } from '../api.js'
+import api from '../api.js'
 import useStore from '../store.js'
+import { useEffect } from 'react'
+import ListContent from '../components/ListContent.jsx'
+import Album from './Album.jsx'
 
 const LibraryAlbums = () => {
-  const { result, refetch } = useQuery(libraryTracks)
-  const play = useStore(state => state.play)
+  const { result, refetch } = useQuery({ queryFn: api.libraryAlbums })
+  const libraryAlbumIds = useStore(state => state.libraryAlbumIds)
 
-  const handlePlayClick = index => {
-    play(tracks, index)
-  }
+  useEffect(() => {
+    refetch()
+  }, [libraryAlbumIds])
 
-  const tracks = result || []
-  const tracksReverse = tracks.reverse()
-  const albums = []
-  for (let i = 0; i < tracksReverse.length; i++) {
-    const { album_id, album_title } = tracksReverse[i]
-    if (albums.find(al => album_id === al.id)) continue
-    albums.push({ id: album_id, title: album_title })
-  }
+  const albumList = (result || []).map(a => ({
+    id: a.id,
+    title: a.title,
+    description: a.performers.map(p => p.name).join(', '),
+  }))
+
   return (
-    <div>
-      {albums.map(({ id, title }) => {
-        return <div key={id}>{title}</div>
-      })}
-    </div>
+    // <div className="h-screen w-full overflow-hidden flex">
+    //   {/* 列表 */}
+    //   <div className="w-65">
+    //     <VerticalList list={albumList} onItemClick={({ id }) => setActiveId(id)} />
+    //   </div>
+
+    //   {/* 内容 */}
+    //   <div className="w-[calc(100%-16.25rem)] flex flex-col">
+    //     <Album id={activeId} />
+    //   </div>
+    // </div>
+    <ListContent list={albumList} renderContent={({ id }) => <Album id={id} />} />
   )
 }
 

@@ -6,8 +6,8 @@ import ArtistList from '../components/ArtistList.jsx'
 import { useActions, useQuery, useStatus } from '../hooks.js'
 import { usePlayer } from '../PlayerContext.jsx'
 
-const Album = () => {
-  const id = Number(useParams().id)
+const Album = ({ id: activeId }) => {
+  const id = Number(useParams().id) || activeId
   const { result } = useQuery({ queryFn: api.album, params: { id } })
 
   const { tracks = [], title = '', performers = [], composers = [] } = result || {}
@@ -39,7 +39,7 @@ const Album = () => {
         </div>
       </div>
       {/* 专辑曲目 */}
-      <TracksGrouped tracks={tracks} hasToAlbum={false} onTrackPlay={handlePlayClick} />
+      <TracksGrouped tracks={tracks} hasToAlbum={false} />
       {/* Listen in this album */}
       <h1 className="font-semibold">Artists In Album:</h1>
       <div>
