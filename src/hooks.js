@@ -4,7 +4,7 @@ import api from './api'
 import { useNavigate } from 'react-router-dom'
 import { usePlayer } from './PlayerContext'
 
-export const useQuery = ({ queryFn, params }) => {
+export const useQuery = ({ queryFn, params, deps = [] }) => {
   const [result, setResult] = useState(null)
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState(null)
@@ -32,7 +32,7 @@ export const useQuery = ({ queryFn, params }) => {
     // const controller = new AbortController()
     refetch()
     // return () => controller.abort()
-  }, [queryFn, params])
+  }, [queryFn, params, ...deps])
 
   return { result, isLoading, error, refetch }
 }

@@ -4,11 +4,10 @@ import { useActions, useQuery, useStatus } from '../hooks.js'
 import RecordingList from '../components/RecordingList.jsx'
 import WorkList from '../components/WorkList.jsx'
 
-const Work = () => {
-  const { id: work_id } = useParams()
-  const { result } = useQuery({ queryFn: api.work, params: { id: work_id } })
+const Work = ({ id: activeId }) => {
+  const id = useParams().id || activeId
+  const { result } = useQuery({ queryFn: api.work, params: { id } })
   const {
-    id,
     title = '',
     composer_id,
     composer_name = '',
@@ -41,10 +40,10 @@ const Work = () => {
       {/* 推荐专辑 */}
       <h1 className="font-semibold">Recommende Album:</h1>
       <div className="flex">
-        <div onClick={() => handleNavigateTo({ type: 'album', id: choice_album.id })}>
+        <div onClick={() => handleNavigateTo({ type: 'album', id: recommend_album.id })}>
           {recommend_album.title}
         </div>
-        <button onClick={() => handleFetchTracksPlay({ type: 'album', id: choice_album.id })}>
+        <button onClick={() => handleFetchTracksPlay({ type: 'album', id: recommend_album.id })}>
           ▶
         </button>
       </div>

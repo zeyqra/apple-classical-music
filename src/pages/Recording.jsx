@@ -4,8 +4,8 @@ import { useActions, useQuery, useStatus } from '../hooks.js'
 import AlbumList from '../components/AlbumList.jsx'
 import ArtistList from '../components/ArtistList.jsx'
 
-const Work = () => {
-  const id = Number(useParams().id)
+const Work = ({ id: activeId }) => {
+  const id = Number(useParams().id) || activeId
   const { result } = useQuery({ queryFn: api.recording, params: { id } })
   const {
     work_title = '',

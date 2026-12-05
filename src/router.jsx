@@ -10,8 +10,15 @@ import Work from './pages/Work'
 import Recording from './pages/Recording'
 import Composer from './pages/Composer'
 import Performer from './pages/Performer'
-import LibraryAlbums from './pages/LibraryAlbums'
+import LibraryAlbums from './pages/LinraryAlbums'
 import LibraryTracks from './pages/LibraryTracks'
+import FavouriteAlbums from './pages/FavouriteAlbums'
+import FavouritePlaylists from './pages/FavouritePlaylists'
+import FavouriteTracks from './pages/FavouriteTracks'
+import FavouritePerformers from './pages/FavouritePerformers'
+import FavouriteComposers from './pages/FavouriteComposers'
+import FavouriteRecordings from './pages/FavouriteRecordings'
+import FavouriteWorks from './pages/FavouriteWorks'
 
 const router = createBrowserRouter([
   {
@@ -53,6 +60,34 @@ const router = createBrowserRouter([
       {
         path: '/library/tracks',
         element: <LibraryTracks />,
+      },
+      {
+        path: '/favourite/albums',
+        element: <FavouriteAlbums />,
+      },
+      {
+        path: '/favourite/playlists',
+        element: <FavouritePlaylists />,
+      },
+      {
+        path: '/favourite/tracks',
+        element: <FavouriteTracks />,
+      },
+      {
+        path: '/favourite/performers',
+        element: <FavouritePerformers />,
+      },
+      {
+        path: '/favourite/recordings',
+        element: <FavouriteRecordings />,
+      },
+      {
+        path: '/favourite/works',
+        element: <FavouriteWorks />,
+      },
+      {
+        path: '/favourite/composers',
+        element: <FavouriteComposers />,
       },
     ],
   },

@@ -57,8 +57,18 @@ export default {
   libraryAlbums: () => get('/library/albums'),
   // 资料库曲目
   libraryTracks: () => get('/library/tracks'),
-  // 收藏专辑列表
+  // 收藏的专辑
   favouriteAlbums: () => get('/favourite/albums'),
-  // 收藏歌单列表
+  // 收藏的专辑
+  favouriteTracks: () => get('/favourite/tracks'),
+  // 收藏的歌单
   favouritePlaylists: () => get('/favourite/playlists'),
+  // 收藏的演奏者
+  favouritePerformers: () => get('/favourite/performers'),
+  // 收藏的录音
+  favouriteRecordings: () => get('/favourite/recordings'),
+  // 收藏的作品
+  favouriteWorks: () => get('/favourite/works'),
+  // 收藏的作曲家
+  favouriteComposers: () => get('/favourite/composers'),
 }

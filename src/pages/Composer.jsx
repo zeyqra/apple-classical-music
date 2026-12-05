@@ -6,8 +6,8 @@ import AlbumList from '../components/AlbumList.jsx'
 import PlaylistList from '../components/PlaylistList.jsx'
 import ArtistList from '../components/ArtistList.jsx'
 
-const Composer = () => {
-  const id = Number(useParams().id)
+const Composer = ({ id: activeId }) => {
+  const id = Number(useParams().id) || activeId
   const { result } = useQuery({ queryFn: api.composer, params: { id } })
 
   const {

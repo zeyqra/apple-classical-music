@@ -1,11 +1,11 @@
-const VerticalList = ({ list, onItemClick }) => {
+const VerticalList = ({ list, activeId, onItemClick }) => {
   return (
     <>
       {list.map(({ id, title, subTitle, description }) => (
-        <div className="flex" key={id} onClick={() => onItemClick({ id })}>
-          {subTitle && <span>{subTitle}</span>}
-          {title && <span>{title}</span>}
-          {description && <span>{description}</span>}
+        <div className="" key={id} onClick={() => onItemClick({ id })}>
+          {subTitle && <div className="truncate">{subTitle}</div>}
+          {title && <div className="truncate font-semibold">{title}</div>}
+          {description && <div className="truncate">{description}</div>}
         </div>
       ))}
     </>

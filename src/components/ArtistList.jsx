@@ -7,10 +7,10 @@ const Artist = ({ list }) => {
     <div>
       {list.map(({ id, name, roles }) => (
         <div
-          key={id + roles?.join(',')}
+          key={id + ' ' + roles?.join(',')}
           onClick={() =>
             handleNavigateTo({
-              type: roles.includes('Composer') ? 'composer' : 'performer',
+              type: roles?.includes('Composer') || !roles ? 'composer' : 'performer',
               id: id,
             })
           }>
