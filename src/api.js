@@ -71,4 +71,10 @@ export default {
   favouriteWorks: () => get('/favourite/works'),
   // 收藏的作曲家
   favouriteComposers: () => get('/favourite/composers'),
+  // 删除歌单
+  deletePlaylist: data => del('/playlist/delete', data),
+  // 编辑歌单
+  editPlaylist: data => put('/playlist/edit', data),
+  // 从歌单移除曲目
+  removeTrackFromPlaylist: data => del('/playlist/track', data),
 }

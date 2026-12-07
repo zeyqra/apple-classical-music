@@ -88,6 +88,8 @@ export const useActions = () => {
   const favouritePerformer = useStore(state => state.favouritePerformer)
   const unfavouritePerformer = useStore(state => state.unfavouritePerformer)
   const createPlaylist = useStore(state => state.createPlaylist)
+  const deletePlaylist = useStore(state => state.deletePlaylist)
+  const editPlaylist = useStore(state => state.editPlaylist)
   const { setQueuePlay } = usePlayer()
 
   const handleFetchTracksPlay = async ({ id, type }) => {
@@ -150,6 +152,15 @@ export const useActions = () => {
     if (type === 'performer') unfavourite = unfavouritePerformer
     await unfavourite({ id })
   }
+  const handleDeletePlaylist = async ({ id }) => {
+    await deletePlaylist({ id })
+  }
+  const handleEditPlaylist = async data => {
+    await editPlaylist(data)
+  }
+  const handleRemoveTrackFromPlaylist = async ({ id, playlistId }) => {
+    await api.removeTrackFromPlaylist({ id, playlistId })
+  }
   return {
     handleFetchTracksPlay,
     handleAddToLibrary,
@@ -159,5 +170,8 @@ export const useActions = () => {
     handleNavigateTo,
     handleFavourite,
     handleUnfavourite,
+    handleDeletePlaylist,
+    handleEditPlaylist,
+    handleRemoveTrackFromPlaylist,
   }
 }

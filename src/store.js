@@ -246,6 +246,16 @@ const useStore = create((set, get) => ({
     const createdPlaylists = await api.createPlaylist(data)
     set({ createdPlaylists })
   },
+
+  deletePlaylist: async data => {
+    const createdPlaylists = await api.deletePlaylist(data)
+    set({ createdPlaylists })
+  },
+
+  editPlaylist: async data => {
+    const createdPlaylists = await api.editPlaylist(data)
+    set({ createdPlaylists })
+  },
 }))
 
 export default useStore

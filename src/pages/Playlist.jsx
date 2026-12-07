@@ -7,15 +7,23 @@ import { usePlayer } from '../PlayerContext.jsx'
 
 const Playlist = ({ id: activeId }) => {
   const id = useParams().id || activeId
-  const { result } = useQuery({ queryFn: api.playlist, params: { id } })
+  const { result, refetch } = useQuery({ queryFn: api.playlist, params: { id } })
   const playlist = result || []
   const { setQueuePlay } = usePlayer()
-  const { tracks = [], title = '' } = playlist
+  const { tracks = [], title = '', user_id } = playlist
   const { isFavourite } = useStatus({ id, type: 'playlist' })
   const { handleFavourite, handleUnfavourite } = useActions({ ...playlist, type: 'playlist' })
+  // store
+  const userId = 1
+  const isCreatedByUser = userId === user_id
 
   const handlePlayClick = ({ index }) => {
     setQueuePlay({ queue: playlist.tracks, index })
+  }
+
+  const handleRemoveTrackFromPlaylist = async ({ id: trackId }) => {
+    await api.removeTrackFromPlaylist({ id: trackId, playlistId: id })
+    refetch()
   }
 
   return (
@@ -31,11 +39,18 @@ const Playlist = ({ id: activeId }) => {
           {!!isFavourite({ id, type: 'playlist' }) && (
             <button onClick={() => handleUnfavourite({ id, type: 'playlist' })}>Unfavourite</button>
           )}
-          <Menu actions={['PLAYLIST', 'FAVOURITE']} target={{ ...playlist, type: 'playlist' }} />
+          <Menu
+            actions={[...(isCreatedByUser ? ['EDIT', 'DELETE'] : []), 'PLAYLIST', 'FAVOURITE']}
+            target={{ ...playlist, type: 'playlist' }}
+          />
         </div>
       </div>
       {/* 专辑曲目 */}
-      <TracksGrouped tracks={tracks} />
+      <TracksGrouped
+        tracks={tracks}
+        hasRemoveTrackFromPlaylist={isCreatedByUser}
+        onRemoveTrackFromPlaylist={handleRemoveTrackFromPlaylist}
+      />
     </div>
   )
 }

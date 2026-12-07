@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom'
 import useStore from '../store'
 import { useActions, useStatus } from '../hooks'
 
-const Menu = ({ actions, target }) => {
+const Menu = ({ actions, target, onRemoveTrackFromPlaylist }) => {
   const { id, type, album_id, recording_id } = target
   const [isOpen, setIsOpen] = useState(false)
   const [xy, setXy] = useState({ x: 0, y: 0 })
@@ -25,6 +25,8 @@ const Menu = ({ actions, target }) => {
     handleNavigateTo,
     handleUnfavourite,
     handleFavourite,
+    handleDeletePlaylist,
+    handleEditPlaylist,
   } = useActions()
 
   return (
@@ -34,6 +36,19 @@ const Menu = ({ actions, target }) => {
         createPortal(
           <div className="fixed bg-white border-2" style={{ left: xy.x + 5, top: xy.y + 5 }}>
             {actions.map(action => {
+              if (action === 'EDIT')
+                return (
+                  <div
+                    onClick={() =>
+                      handleEditPlaylist({ id, title: 'Playlist ' + new Date().getTime() })
+                    }>
+                    Edit
+                  </div>
+                )
+              if (action === 'DELETE')
+                return <div onClick={() => handleDeletePlaylist({ id })}>Delete</div>
+              if (action === 'REMOVE_FROM_PLAYLIST')
+                return <div onClick={onRemoveTrackFromPlaylist}>Remove From Playlist</div>
               if (action === 'PLAY')
                 return <div onClick={() => handleFetchTracksPlay({ id, type })}>Play</div>
               if (action === 'LIBRARY' && !isInLibrary({ id, type }))

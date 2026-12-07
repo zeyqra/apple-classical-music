@@ -3,7 +3,12 @@ import { usePlayer } from '../PlayerContext'
 import { tracksGroupByRecording } from '../utils'
 import Menu from './Menu'
 
-const TracksGrouped = ({ tracks: orgTracks, hasToAlbum = true }) => {
+const TracksGrouped = ({
+  tracks: orgTracks,
+  hasToAlbum = true,
+  hasRemoveTrackFromPlaylist,
+  onRemoveTrackFromPlaylist,
+}) => {
   const tracksGrouped = tracksGroupByRecording(orgTracks)
   const { handleAddToLibrary, handleNavigateTo } = useActions()
   const { setQueuePlay } = usePlayer()
@@ -67,6 +72,7 @@ const TracksGrouped = ({ tracks: orgTracks, hasToAlbum = true }) => {
                     )}
                     <Menu
                       actions={[
+                        ...(hasRemoveTrackFromPlaylist ? ['REMOVE_FROM_PLAYLIST'] : []),
                         'LIBRARY',
                         'PLAYLIST',
                         ...(hasToAlbum ? ['TO_ALBUM'] : []),
@@ -74,6 +80,7 @@ const TracksGrouped = ({ tracks: orgTracks, hasToAlbum = true }) => {
                         'FAVOURITE',
                       ]}
                       target={{ ...t, type: 'track' }}
+                      onRemoveTrackFromPlaylist={() => onRemoveTrackFromPlaylist({ id: t.id })}
                     />
                   </div>
                 ))}
