@@ -8,7 +8,10 @@ import { usePlayer } from '../PlayerContext.jsx'
 
 const Album = ({ id: activeId }) => {
   const id = Number(useParams().id) || activeId
-  const { result } = useQuery({ queryFn: api.album, params: { id } })
+  const { result } = useQuery({
+    queryFn: () => api.album({ id }),
+    queryKey: ['album', id],
+  })
 
   const { tracks = [], title = '', performers = [], composers = [] } = result || {}
   const { setQueuePlay } = usePlayer()

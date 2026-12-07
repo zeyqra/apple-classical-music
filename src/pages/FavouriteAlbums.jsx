@@ -6,9 +6,9 @@ import Album from './Album.jsx'
 
 const FavouriteAlbums = () => {
   const favouriteAlbumIds = useStore(state => state.favouriteAlbumIds)
-  const { result } = useQuery({ queryFn: api.favouriteAlbums, deps: [favouriteAlbumIds] })
+  const { data } = useQuery({ queryFn: api.favouriteAlbums, deps: [favouriteAlbumIds] })
 
-  const albumList = (result || []).map(a => ({
+  const albumList = (data || []).map(a => ({
     id: a.id,
     title: a.title,
     description: a.performers.map(p => p.name).join(', '),

@@ -1,40 +1,26 @@
-import { useEffect, useState, useCallback } from 'react'
+import { useSyncExternalStore } from 'react'
 import useStore from './store'
 import api from './api'
 import { useNavigate } from 'react-router-dom'
 import { usePlayer } from './PlayerContext'
+import { queryClient } from './QueryClient'
 
-export const useQuery = ({ queryFn, params, deps = [] }) => {
-  const [result, setResult] = useState(null)
-  const [isLoading, setIsLoading] = useState(true)
-  const [error, setError] = useState(null)
+// 组件中使用，拿数据，首次挂载自动调用
+export const useQuery = ({ queryKey, queryFn }) => {
+  // debugger
+  // 如果没有这个key，那么创建新的key和query，并请求数据
+  // 如果存在这个key，直接返回query
+  // fetchQuery也会返回一个query，与以下useSyncExternalStore返回的query，要哪个？useSyncExternalStore获取快照的功能和fetchQuery直接返回缓存的功能重合了，那么注释掉了fetchQuery返回的所有query
+  queryClient.fetchQuery({ queryKey, queryFn })
 
-  const refetch = async () => {
-    setIsLoading(true)
-    setError(null)
+  // 关联对应的query和组件，设置订阅关系
+  // query更新后，返回数据快照query
+  const query = useSyncExternalStore(
+    listener => queryClient.subscribe(queryKey, listener),
+    () => queryClient.getSnapshot(queryKey)
+  )
 
-    try {
-      // const result = await queryFn(params, { signal: controller.signal })
-      const result = await queryFn(params)
-
-      setResult(result)
-    } catch (error) {
-      // !response.ok 时
-      // if (error.name === 'AbortError') return
-      setError(error)
-      console.error(error)
-    } finally {
-      setIsLoading(false)
-    }
-  }
-
-  useEffect(() => {
-    // const controller = new AbortController()
-    refetch()
-    // return () => controller.abort()
-  }, [queryFn, params, ...deps])
-
-  return { result, isLoading, error, refetch }
+  return query
 }
 
 export const useStatus = () => {
@@ -157,6 +143,14 @@ export const useActions = () => {
   }
   const handleEditPlaylist = async data => {
     await editPlaylist(data)
+    queryClient.setQueryData({
+      queryKey: ['playlist', data.id],
+      updater: old => {
+        console.log('console: old data', old)
+        console.log('console: new data', data)
+        return { ...old, ...data }
+      },
+    })
   }
   const handleRemoveTrackFromPlaylist = async ({ id, playlistId }) => {
     await api.removeTrackFromPlaylist({ id, playlistId })

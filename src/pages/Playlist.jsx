@@ -6,9 +6,13 @@ import { useActions, useQuery, useStatus } from '../hooks.js'
 import { usePlayer } from '../PlayerContext.jsx'
 
 const Playlist = ({ id: activeId }) => {
-  const id = useParams().id || activeId
-  const { result, refetch } = useQuery({ queryFn: api.playlist, params: { id } })
-  const playlist = result || []
+  const id = Number(useParams().id || activeId)
+  const { data } = useQuery({
+    queryFn: () => api.playlist({ id }),
+    queryKey: ['playlist', id],
+  })
+  console.log('console: data', data)
+  const playlist = data || []
   const { setQueuePlay } = usePlayer()
   const { tracks = [], title = '', user_id } = playlist
   const { isFavourite } = useStatus({ id, type: 'playlist' })

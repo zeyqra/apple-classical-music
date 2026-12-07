@@ -8,7 +8,10 @@ import ArtistList from '../components/ArtistList.jsx'
 
 const Composer = ({ id: activeId }) => {
   const id = Number(useParams().id) || activeId
-  const { result } = useQuery({ queryFn: api.composer, params: { id } })
+  const { result } = useQuery({
+    queryFn: () => api.composer({ id }),
+    queryKey: ['composer', id],
+  })
 
   const {
     name,
