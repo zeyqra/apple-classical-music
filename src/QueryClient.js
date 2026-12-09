@@ -1,108 +1,134 @@
 export class QueryClient {
-  constructor() {
-    // 初始化实例，貌似什么都不用做？
-  }
-  // cache 模型：
-  // '["playlist",1]': {
-  //   data: {...},
-  //   error: null,
-  //   status: 'idle',
-  //   promise: null,
-  //   invalidated: false,
-  //   listeners: new Set() // 都有谁订阅了这个queryKey的query
-  // }
   queryCache = new Map()
-  // 获取queryCache中的data，无论是否存有此queryKey
+
   getQueryData(queryKey) {
-    if (!this.hasKey(queryKey)) return null
-    return this.queryCache.get(this.stringifyKey(queryKey)).data
+    return this.queryCache.get(this.stringifyKey(queryKey))?.data
   }
-  // 设置queryCache中的data，无论是否存有此queryKey
+
+  // 可能 旧有请求覆盖这里的新数据
   setQueryData({ queryKey, updater }) {
-    const query = this.queryCache.get(this.stringifyKey(queryKey))
-    this.queryCache.set(this.stringifyKey(queryKey), {
+    if (!this.hasKey(queryKey)) return
+
+    const query = this.getQuery(queryKey)
+    this.queryCache.setQuery(queryKey, {
       ...query,
-      data: updater(query?.data || null),
+      data:
+        typeof updater === 'function'
+          ? updater(query.data)
+          : updater,
+      status: 'idle',
+      invalidated: false,
+      requestId: query.requestId + 1, // 无效化旧请求结果
     })
     this.notify(queryKey)
   }
-  // 无效化对应queryKey的缓存query
+
+  // 可能 请求中无效化
   invalidateQuery(queryKey) {
     if (!this.hasKey(queryKey)) return
-    const query = this.queryCache.get(this.stringifyKey(queryKey))
-    this.queryCache.set(this.stringifyKey(queryKey), { ...query, invalidated: true })
+
+    const query = this.getQuery(queryKey)
+    this.queryCache.set(this.stringifyKey(queryKey), {
+      ...query,
+      invalidated: true,
+      requestId: query.requestId + 1,
+      fetchInvalid: true,
+    })
     this.notify(queryKey)
   }
-  // useQuery调用此函数，存有此queryKey且未过期，则直接返回query对象，否则发请求、设置query，再返回
-  async fetchQuery({ queryKey, queryFn }) {
-    const hasKey = this.hasKey(queryKey)
-    const query = this.queryCache.get(this.stringifyKey(queryKey))
-    const { invalidated } = query || {}
-    if (query && !invalidated) return
 
-    let newQuery
+  // 可能的请求去重
+  async fetchQuery({ queryKey, queryFn, mapper }) {
+    const hasKey = this.hasKey(queryKey)
+    if (!hasKey) {
+      this.setQuery(queryKey, {
+        data: null,
+        error: null,
+        status: 'idle',
+        invalidated: true,
+        listeners: new Set(),
+        requestId: 0,
+        fetchInvalid: false,
+      })
+    }
+
+    const query = this.getQuery(queryKey)
+    const { invalidated, status, fetchInvalid } = query
+    if (!invalidated) return
+    if (status === 'fetch' && !fetchInvalid) return
+    if (status === 'error') return
+
+    const requestId = query.requestId + 1
     try {
-      if (!hasKey) {
-        newQuery = {
-          data: null,
-          error: null,
-          status: 'fetch',
-          promise: null, // 如何处理 ?
-          invalidated: false,
-          listeners: new Set(),
-        }
-      } else {
-        newQuery = query
-      }
-      this.queryCache.set(this.stringifyKey(queryKey), newQuery)
+      this.setQuery(queryKey, {
+        ...query,
+        status: 'fetch',
+        requestId,
+      })
       this.notify(queryKey)
 
       const result = await queryFn()
 
-      this.queryCache.set(this.stringifyKey(queryKey), {
-        ...newQuery,
-        data: result,
-        status: 'idle',
-        promise: null, // 如何处理 ?
-        invalidated: false,
-      })
-      this.notify(queryKey)
+      const newQuery = this.getQuery(queryKey)
+      if (newQuery.requestId === requestId) {
+        this.setQuery(queryKey, {
+          ...newQuery,
+          data: mapper ? mapper(result) : result,
+          status: 'idle',
+          invalidated: false,
+        })
+        this.notify(queryKey)
+      }
     } catch (error) {
-      // if (error.name === 'AbortError') return
-      this.queryCache.set(this.stringifyKey(queryKey), {
-        ...newQuery,
-        error,
-        status: 'error',
-        promise: null, // 如何处理 ?
-      })
-      this.notify(queryKey)
-    } finally {
-      // return this.queryCache.get(this.stringifyKey(queryKey))
+      const newQuery = this.getQuery(queryKey)
+      if (newQuery.requestId === requestId) {
+        this.setQuery(queryKey, {
+          ...newQuery,
+          error,
+          status: 'error',
+        })
+        this.notify(queryKey)
+      }
     }
-    // return this.queryCache.get(this.stringifyKey(queryKey))
   }
-  // useSyncExternalStore实现的一部分，添加或者清理订阅者
+
   subscribe(queryKey, listener) {
-    const query = this.queryCache.get(this.stringifyKey(queryKey))
+    const query = this.getQuery(queryKey)
     query.listeners.add(listener)
 
     return () => {
       query.listeners.delete(listener)
     }
   }
-  // useSyncExternalStore实现的一部分，返回数据快照
+
   getSnapshot(queryKey) {
-    return this.queryCache.get(this.stringifyKey(queryKey))
+    return this.getQuery(queryKey)
   }
-  // 缓存变化，通知对应queryKey的订阅者执行更新
+
   notify(queryKey) {
-    console.log('console: ', this.queryCache.get(this.stringifyKey(queryKey)).listeners)
-    for (let listener of this.queryCache.get(this.stringifyKey(queryKey)).listeners) {
+    for (let listener of this.getQuery(queryKey).listeners) {
       listener()
     }
   }
-  stringifyKey = queryKey => JSON.stringify(queryKey)
-  hasKey = queryKey => this.queryCache.keys().includes(this.stringifyKey(queryKey))
+
+  stringifyKey(queryKey) {
+    return JSON.stringify(queryKey)
+  }
+
+  hasKey(queryKey) {
+    return this.queryCache.has(this.stringifyKey(queryKey))
+  }
+
+  getQuery(queryKey) {
+    return this.queryCache.get(this.stringifyKey(queryKey))
+  }
+
+  setQuery(queryKey, query) {
+    return this.queryCache.set(
+      this.stringifyKey(queryKey),
+      query
+    )
+  }
 }
 
 export const queryClient = new QueryClient()
