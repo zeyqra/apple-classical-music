@@ -7,17 +7,23 @@ const TracksGrouped = ({
   tracks: orgTracks,
   hasToAlbum = true,
   hasRemoveTrackFromPlaylist,
-  onRemoveTrackFromPlaylist,
 }) => {
   const tracksGrouped = tracksGroupByRecording(orgTracks)
-  const { handleAddToLibrary, handleNavigateTo } = useActions()
+  const { addToLibrary, navigateTo } = useActions()
   const { setQueuePlay } = usePlayer()
   const { isInLibrary } = useStatus()
   return (
     <div>
       {tracksGrouped.map(
         ({
-          recording: { id, composer_id, composer_name, work_id, work_title, performers },
+          recording: {
+            id,
+            composer_id,
+            composer_name,
+            work_id,
+            work_title,
+            performers,
+          },
           tracks,
         }) => {
           return (
@@ -27,18 +33,29 @@ const TracksGrouped = ({
               <div className="flex">
                 <div>
                   <div className="font-semibold">
-                    <span onClick={() => handleNavigateTo({ type: 'composer', id: composer_id })}>
+                    <span
+                      onClick={() =>
+                        navigateTo({
+                          type: 'composer',
+                          id: composer_id,
+                        })
+                      }>
                       {composer_name}
                     </span>
                     :{' '}
-                    <span onClick={() => handleNavigateTo({ type: 'work', id: work_id })}>
+                    <span
+                      onClick={() =>
+                        navigateTo({ type: 'work', id: work_id })
+                      }>
                       {work_title}
                     </span>
                   </div>
-                  <div className="text-zinc-600">{performers.map(p => p.name).join(' / ')}</div>
+                  <div className="text-zinc-600">
+                    {performers.map(p => p.name).join(' / ')}
+                  </div>
                 </div>
                 <Menu
-                  actions={['FAVOURITE']}
+                  actions={['TOGGLE_FAVOURITE']}
                   target={{
                     id,
                     composer_id,
@@ -58,29 +75,41 @@ const TracksGrouped = ({
                     <span
                       onClick={() =>
                         setQueuePlay({
-                          index: orgTracks.findIndex(tk => tk.id === t.id),
+                          index: orgTracks.findIndex(
+                            tk => tk.id === t.id
+                          ),
                           queue: orgTracks,
                         })
                       }>
                       ▶
                     </span>
                     <span>{t.title} </span>
-                    {!isInLibrary({ id: t.id, type: 'track' }) && (
-                      <button onClick={() => handleAddToLibrary({ id: t.id, type: 'track' })}>
+                    {!isInLibrary({
+                      id: t.id,
+                      type: 'track',
+                    }) && (
+                      <button
+                        onClick={() =>
+                          addToLibrary({
+                            id: t.id,
+                            type: 'track',
+                          })
+                        }>
                         +
                       </button>
                     )}
                     <Menu
                       actions={[
-                        ...(hasRemoveTrackFromPlaylist ? ['REMOVE_FROM_PLAYLIST'] : []),
-                        'LIBRARY',
-                        'PLAYLIST',
+                        ...(hasRemoveTrackFromPlaylist
+                          ? ['REMOVE_FROM_PLAYLIST']
+                          : []),
+                        'TOGGLE_LIBRARY',
+                        'ADD_TO_PLAYLIST',
                         ...(hasToAlbum ? ['TO_ALBUM'] : []),
                         'TO_RECORDING',
-                        'FAVOURITE',
+                        'TOGGLE_FAVOURITE',
                       ]}
                       target={{ ...t, type: 'track' }}
-                      onRemoveTrackFromPlaylist={() => onRemoveTrackFromPlaylist({ id: t.id })}
                     />
                   </div>
                 ))}

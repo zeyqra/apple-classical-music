@@ -1,38 +1,88 @@
-import { useSyncExternalStore } from 'react'
-import useStore from './store'
+import { useEffect, useSyncExternalStore } from 'react'
 import api from './api'
 import { useNavigate } from 'react-router-dom'
 import { usePlayer } from './PlayerContext'
 import { queryClient } from './QueryClient'
 
-// 组件中使用，拿数据，首次挂载自动调用
-export const useQuery = ({ queryKey, queryFn }) => {
-  // debugger
-  // 如果没有这个key，那么创建新的key和query，并请求数据
-  // 如果存在这个key，直接返回query
-  // fetchQuery也会返回一个query，与以下useSyncExternalStore返回的query，要哪个？useSyncExternalStore获取快照的功能和fetchQuery直接返回缓存的功能重合了，那么注释掉了fetchQuery返回的所有query
-  queryClient.fetchQuery({ queryKey, queryFn })
+export const useQuery = ({
+  queryKey,
+  queryFn,
+  initialData,
+  mapper,
+}) => {
+  queryClient.initQuery({ queryKey, initialData })
 
-  // 关联对应的query和组件，设置订阅关系
-  // query更新后，返回数据快照query
   const query = useSyncExternalStore(
     listener => queryClient.subscribe(queryKey, listener),
     () => queryClient.getSnapshot(queryKey)
   )
 
+  useEffect(() => {
+    queryClient.fetchQuery({
+      queryKey,
+      queryFn,
+      initialData,
+      mapper,
+    })
+  }, [queryKey, queryFn, query.invalidated, query.fetchInvalid])
+
   return query
 }
 
 export const useStatus = () => {
-  const libraryTrackIds = useStore(state => state.libraryTrackIds)
-  const libraryAlbumIds = useStore(state => state.libraryAlbumIds)
-  const favouriteTrackIds = useStore(state => state.favouriteTrackIds)
-  const favouriteAlbumIds = useStore(state => state.favouriteAlbumIds)
-  const favouritePlaylistIds = useStore(state => state.favouritePlaylistIds)
-  const favouriteRecordingIds = useStore(state => state.favouriteRecordingIds)
-  const favouriteWorkIds = useStore(state => state.favouriteWorkIds)
-  const favouriteComposerIds = useStore(state => state.favouriteComposerIds)
-  const favouritePerformerIds = useStore(state => state.favouritePerformerIds)
+  const { data } = useQuery({
+    queryKey: ['relations'],
+    queryFn: api.relations,
+    initialData: {
+      libraryTrackIds: new Set(),
+      libraryAlbumIds: new Set(),
+      favouriteTrackIds: new Set(),
+      favouriteAlbumIds: new Set(),
+      favouritePlaylistIds: new Set(),
+      favouriteRecordingIds: new Set(),
+      favouriteWorkIds: new Set(),
+      favouriteComposerIds: new Set(),
+      favouritePerformerIds: new Set(),
+    },
+    mapper: result => {
+      const {
+        libraryTrackIds,
+        favouriteTrackIds,
+        favouriteAlbumIds,
+        favouritePlaylistIds,
+        favouriteRecordingIds,
+        favouriteWorkIds,
+        favouriteComposerIds,
+        favouritePerformerIds,
+      } = result
+      return {
+        libraryTrackIds: new Set(
+          libraryTrackIds.map(lti => lti.id)
+        ),
+        libraryAlbumIds: new Set(
+          libraryTrackIds.map(lti => lti.album_id)
+        ),
+        favouriteTrackIds: new Set(favouriteTrackIds),
+        favouriteAlbumIds: new Set(favouriteAlbumIds),
+        favouritePlaylistIds: new Set(favouritePlaylistIds),
+        favouriteRecordingIds: new Set(favouriteRecordingIds),
+        favouriteWorkIds: new Set(favouriteWorkIds),
+        favouriteComposerIds: new Set(favouriteComposerIds),
+        favouritePerformerIds: new Set(favouritePerformerIds),
+      }
+    },
+  })
+
+  const relations = data || {}
+  const libraryTrackIds = relations.libraryTrackIds
+  const libraryAlbumIds = relations.libraryAlbumIds
+  const favouriteTrackIds = relations.favouriteTrackIds
+  const favouriteAlbumIds = relations.favouriteAlbumIds
+  const favouritePlaylistIds = relations.favouritePlaylistIds
+  const favouriteRecordingIds = relations.favouriteRecordingIds
+  const favouriteWorkIds = relations.favouriteWorkIds
+  const favouriteComposerIds = relations.favouriteComposerIds
+  const favouritePerformerIds = relations.favouritePerformerIds
 
   const isInLibrary = ({ id, type }) => {
     if (type === 'album') return libraryAlbumIds.has(id)
@@ -43,10 +93,12 @@ export const useStatus = () => {
     if (type === 'album') return favouriteAlbumIds.has(id)
     if (type === 'playlist') return favouritePlaylistIds.has(id)
     if (type === 'track') return favouriteTrackIds.has(id)
-    if (type === 'recording') return favouriteRecordingIds.has(id)
+    if (type === 'recording')
+      return favouriteRecordingIds.has(id)
     if (type === 'work') return favouriteWorkIds.has(id)
     if (type === 'composer') return favouriteComposerIds.has(id)
-    if (type === 'performer') return favouritePerformerIds.has(id)
+    if (type === 'performer')
+      return favouritePerformerIds.has(id)
   }
 
   return { isInLibrary, isFavourite }
@@ -54,118 +106,169 @@ export const useStatus = () => {
 
 export const useActions = () => {
   const navigate = useNavigate()
-
-  const addAlbumToLibrary = useStore(state => state.addAlbumToLibrary)
-  const removeAlbumFromLibrary = useStore(state => state.removeAlbumFromLibrary)
-  const addTrackToLibrary = useStore(state => state.addTrackToLibrary)
-  const removeTrackFromLibrary = useStore(state => state.removeTrackFromLibrary)
-  const favouriteAlbum = useStore(state => state.favouriteAlbum)
-  const unfavouriteAlbum = useStore(state => state.unfavouriteAlbum)
-  const favouritePlaylist = useStore(state => state.favouritePlaylist)
-  const unfavouritePlaylist = useStore(state => state.unfavouritePlaylist)
-  const favouriteTrack = useStore(state => state.favouriteTrack)
-  const unfavouriteTrack = useStore(state => state.unfavouriteTrack)
-  const favouriteRecording = useStore(state => state.favouriteRecording)
-  const unfavouriteRecording = useStore(state => state.unfavouriteRecording)
-  const favouriteWork = useStore(state => state.favouriteWork)
-  const unfavouriteWork = useStore(state => state.unfavouriteWork)
-  const favouriteComposer = useStore(state => state.favouriteComposer)
-  const unfavouriteComposer = useStore(state => state.unfavouriteComposer)
-  const favouritePerformer = useStore(state => state.favouritePerformer)
-  const unfavouritePerformer = useStore(state => state.unfavouritePerformer)
-  const createPlaylist = useStore(state => state.createPlaylist)
-  const deletePlaylist = useStore(state => state.deletePlaylist)
-  const editPlaylist = useStore(state => state.editPlaylist)
   const { setQueuePlay } = usePlayer()
 
-  const handleFetchTracksPlay = async ({ id, type }) => {
+  const fetchTracksPlay = async ({ id, type }) => {
     let fetchPlayTracks
     if (type === 'album') fetchPlayTracks = api.album
-    if (type === 'playlist') fetchPlayTracks = api.playlist
+    if (type === 'ADD_TO_PLAYLIST')
+      fetchPlayTracks = api.playlist
     setQueuePlay({
       queue: (await fetchPlayTracks({ id })).tracks,
     })
   }
 
-  const handleAddToLibrary = async ({ id, type }) => {
+  const addToLibrary = async ({ id, type }) => {
     let addToLibrary
-    if (type === 'album') addToLibrary = addAlbumToLibrary
-    if (type === 'track') addToLibrary = addTrackToLibrary
+    if (type === 'album') addToLibrary = api.addAlbumToLibrary
+    if (type === 'track') addToLibrary = api.addTrackToLibrary
 
     await addToLibrary({ id })
-  }
-  const handleRemoveFromLibrary = async ({ id, type }) => {
-    let removeFromLibrary
-    if (type === 'album') removeFromLibrary = removeAlbumFromLibrary
-    if (type === 'track') removeFromLibrary = removeTrackFromLibrary
-    await removeFromLibrary({ id })
-  }
-  const handleCreatePlaylist = async ({ newPlaylistTitle }) => {
-    await createPlaylist({ title: newPlaylistTitle })
-  }
-  const handleAddToPlaylist = async ({ playlistId, id, type }) => {
-    let addToPlaylist
-    if (type === 'album') addToPlaylist = api.addAlbumToPlaylist
-    if (type === 'playlist') addToPlaylist = api.addPlaylistToPlaylist
-    if (type === 'track') addToPlaylist = api.addTrackToPlaylist
-    await addToPlaylist({ id, playlistId })
+    queryClient.invalidateQuery(['relations'])
+    queryClient.invalidateQuery(['libraryTracks'])
+    queryClient.invalidateQuery(['libraryAlbums'])
   }
 
-  const handleNavigateTo = async ({ type, id }) => {
+  const removeFromLibrary = async ({ id, type }) => {
+    let removeFromLibrary
+    if (type === 'album')
+      removeFromLibrary = api.removeAlbumFromLibrary
+    if (type === 'track')
+      removeFromLibrary = api.removeTrackFromLibrary
+
+    await removeFromLibrary({ id })
+    queryClient.invalidateQuery(['relations'])
+    queryClient.invalidateQuery(['libraryTracks'])
+    queryClient.invalidateQuery(['libraryAlbums'])
+  }
+
+  const createPlaylist = async ({ newPlaylistTitle }) => {
+    const result = await api.createPlaylist({
+      title: newPlaylistTitle,
+    })
+    // queryClient.setQueryData({
+    //   queryKey: ['createdPlaylists'],
+    //   updater: old => [result, old],
+    // })
+    queryClient.invalidateQuery(['createdPlaylists'])
+  }
+
+  const addToPlaylist = async ({ playlistId, id, type }) => {
+    let addToPlaylist
+    if (type === 'album') addToPlaylist = api.addAlbumToPlaylist
+    if (type === 'playlist')
+      addToPlaylist = api.addPlaylistToPlaylist
+    if (type === 'track') addToPlaylist = api.addTrackToPlaylist
+    await addToPlaylist({ id, playlistId })
+    queryClient.invalidateQuery(['playlist', playlistId])
+  }
+
+  const navigateTo = async ({ type, id }) => {
     navigate(`/${type}/${id}`)
   }
 
-  const handleFavourite = async ({ id, type }) => {
-    let favourite
-    if (type === 'album') favourite = favouriteAlbum
-    if (type === 'playlist') favourite = favouritePlaylist
-    if (type === 'track') favourite = favouriteTrack
-    if (type === 'recording') favourite = favouriteRecording
-    if (type === 'work') favourite = favouriteWork
-    if (type === 'composer') favourite = favouriteComposer
-    if (type === 'performer') favourite = favouritePerformer
-    await favourite({ id })
+  const favourite = async ({ id, type }) => {
+    if (type === 'album') {
+      await api.favouriteAlbum({ id })
+      queryClient.invalidateQuery(['relations'])
+      queryClient.invalidateQuery(['favouriteAlbums'])
+    }
+    if (type === 'playlist') {
+      await api.favouritePlaylist({ id })
+      queryClient.invalidateQuery(['relations'])
+      queryClient.invalidateQuery(['favouritePlaylists'])
+    }
+    if (type === 'track') {
+      await api.favouriteTrack({ id })
+      queryClient.invalidateQuery(['relations'])
+      queryClient.invalidateQuery(['favouriteTracks'])
+    }
+    if (type === 'recording') {
+      await api.favouriteRecording({ id })
+      queryClient.invalidateQuery(['relations'])
+      queryClient.invalidateQuery(['favouriteRecordings'])
+    }
+    if (type === 'work') {
+      await api.favouriteWork({ id })
+      queryClient.invalidateQuery(['relations'])
+      queryClient.invalidateQuery(['favouriteWorks'])
+    }
+    if (type === 'composer') {
+      await api.favouriteComposer({ id })
+      queryClient.invalidateQuery(['relations'])
+      queryClient.invalidateQuery(['favouriteComposers'])
+    }
+    if (type === 'performer') {
+      queryClient.invalidateQuery(['relations'])
+      queryClient.invalidateQuery(['favouritePerformers'])
+    }
   }
 
-  const handleUnfavourite = async ({ id, type }) => {
-    let unfavourite
-    if (type === 'album') unfavourite = unfavouriteAlbum
-    if (type === 'playlist') unfavourite = unfavouritePlaylist
-    if (type === 'track') unfavourite = unfavouriteTrack
-    if (type === 'recording') unfavourite = unfavouriteRecording
-    if (type === 'work') unfavourite = unfavouriteWork
-    if (type === 'composer') unfavourite = unfavouriteComposer
-    if (type === 'performer') unfavourite = unfavouritePerformer
-    await unfavourite({ id })
+  const unfavourite = async ({ id, type }) => {
+    if (type === 'album') {
+      await api.unfavouriteAlbum({ id })
+      queryClient.invalidateQuery(['relations'])
+      queryClient.invalidateQuery(['favouriteAlbums'])
+    }
+    if (type === 'playlist') {
+      await api.unfavouritePlaylist({ id })
+      queryClient.invalidateQuery(['relations'])
+      queryClient.invalidateQuery(['favouritePlaylists'])
+    }
+    if (type === 'track') {
+      await api.unfavouriteTrack({ id })
+      queryClient.invalidateQuery(['relations'])
+      queryClient.invalidateQuery(['favouriteTracks'])
+    }
+    if (type === 'recording') {
+      await api.unfavouriteRecording({ id })
+      queryClient.invalidateQuery(['relations'])
+      queryClient.invalidateQuery(['favouriteRecordings'])
+    }
+    if (type === 'work') {
+      await api.unfavouriteWork({ id })
+      queryClient.invalidateQuery(['relations'])
+      queryClient.invalidateQuery(['favouriteWorks'])
+    }
+    if (type === 'composer') {
+      await api.unfavouriteComposer({ id })
+      queryClient.invalidateQuery(['relations'])
+      queryClient.invalidateQuery(['favouriteComposers'])
+    }
+    if (type === 'performer') {
+      await api.unfavouritePerformer({ id })
+      queryClient.invalidateQuery(['relations'])
+      queryClient.invalidateQuery(['favouritePerformers'])
+    }
   }
-  const handleDeletePlaylist = async ({ id }) => {
-    await deletePlaylist({ id })
+
+  const deletePlaylist = async ({ id }) => {
+    await api.deletePlaylist({ id })
+    queryClient.invalidateQuery(['createdPlaylists'])
   }
-  const handleEditPlaylist = async data => {
-    await editPlaylist(data)
-    queryClient.setQueryData({
-      queryKey: ['playlist', data.id],
-      updater: old => {
-        console.log('console: old data', old)
-        console.log('console: new data', data)
-        return { ...old, ...data }
-      },
-    })
+
+  const editPlaylist = async data => {
+    const result = await api.editPlaylist(data)
+    queryClient.invalidateQuery(['playlist', data.id])
+    queryClient.invalidateQuery(['createdPlaylists'])
   }
-  const handleRemoveTrackFromPlaylist = async ({ id, playlistId }) => {
+
+  const removeTrackFromPlaylist = async ({ id, playlistId }) => {
     await api.removeTrackFromPlaylist({ id, playlistId })
+    queryClient.invalidateQuery(['playlist', playlistId])
   }
+
   return {
-    handleFetchTracksPlay,
-    handleAddToLibrary,
-    handleRemoveFromLibrary,
-    handleCreatePlaylist,
-    handleAddToPlaylist,
-    handleNavigateTo,
-    handleFavourite,
-    handleUnfavourite,
-    handleDeletePlaylist,
-    handleEditPlaylist,
-    handleRemoveTrackFromPlaylist,
+    fetchTracksPlay,
+    addToLibrary,
+    removeFromLibrary,
+    addToPlaylist,
+    navigateTo,
+    favourite,
+    unfavourite,
+    createPlaylist,
+    deletePlaylist,
+    editPlaylist,
+    removeTrackFromPlaylist,
   }
 }

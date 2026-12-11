@@ -1,5 +1,4 @@
 import { create } from 'zustand'
-import api from './api'
 
 const useStore = create((set, get) => ({
   // 播放器
@@ -8,6 +7,11 @@ const useStore = create((set, get) => ({
   isPlay: false,
   index: 0,
   mode: 'listLoop',
+  ct: 0,
+  dt: null,
+  vol: 0.5,
+  isSeeking: false,
+  seekCt: 0,
   sameIndexAndIdButReStart: 0,
   setQueuePlay: ({ queue, index = 0 }) => {
     const state = get()
@@ -16,7 +20,11 @@ const useStore = create((set, get) => ({
     const oldId = state.queue[oldIndex]?.id
     const newId = queue[index]?.id
     if (oldId === newId && oldIndex === index) {
-      set(state => ({ sameIndexAndIdButReStart: state.sameIndexAndIdButReStart + 1, queue }))
+      set(state => ({
+        sameIndexAndIdButReStart:
+          state.sameIndexAndIdButReStart + 1,
+        queue,
+      }))
       return
     }
     set(() => ({ queue, index, isPlay: true }))
@@ -58,15 +66,10 @@ const useStore = create((set, get) => ({
   setPlaylist: playlist => set(() => ({ playlist })),
   setIsPlay: isPlay => set(() => ({ isPlay })),
   setMode: mode => set(() => ({ mode })),
-  ct: 0,
   setCt: ct => set(() => ({ ct })),
-  dt: null,
   setDt: dt => set(() => ({ dt })),
-  vol: 0.5,
   setVol: vol => set(() => ({ vol })),
-  isSeeking: false,
   setIsSeeking: isSeeking => set(() => ({ isSeeking })),
-  seekCt: 0,
   setSeekCt: seekCt => set(() => ({ seekCt })),
 
   // 侧边栏
@@ -79,183 +82,183 @@ const useStore = create((set, get) => ({
   showFullPlayer: false,
   setShowFullPlayer: showFullPlayer => set({ showFullPlayer }),
 
-  // 资料库/收藏
-  libraryTrackIds: new Set(),
-  libraryAlbumIds: new Set(),
-  favouriteTrackIds: new Set(),
-  favouriteAlbumIds: new Set(),
-  favouritePlaylistIds: new Set(),
-  favouriteRecordingIds: new Set(),
-  favouriteWorkIds: new Set(),
-  favouriteComposerIds: new Set(),
-  favouritePerformerIds: new Set(),
+  // // 资料库/收藏
+  // libraryTrackIds: new Set(),
+  // libraryAlbumIds: new Set(),
+  // favouriteTrackIds: new Set(),
+  // favouriteAlbumIds: new Set(),
+  // favouritePlaylistIds: new Set(),
+  // favouriteRecordingIds: new Set(),
+  // favouriteWorkIds: new Set(),
+  // favouriteComposerIds: new Set(),
+  // favouritePerformerIds: new Set(),
 
-  setRelations: async () => {
-    const {
-      libraryTrackIds,
-      favouriteTrackIds,
-      favouriteAlbumIds,
-      favouritePlaylistIds,
-      favouriteRecordingIds,
-      favouriteWorkIds,
-      favouriteComposerIds,
-      favouritePerformerIds,
-    } = await api.relations()
+  // setRelations: async () => {
+  //   const {
+  //     libraryTrackIds,
+  //     favouriteTrackIds,
+  //     favouriteAlbumIds,
+  //     favouritePlaylistIds,
+  //     favouriteRecordingIds,
+  //     favouriteWorkIds,
+  //     favouriteComposerIds,
+  //     favouritePerformerIds,
+  //   } = await api.relations()
 
-    set({
-      libraryTrackIds: new Set(libraryTrackIds.map(lti => lti.id)),
-      libraryAlbumIds: new Set(libraryTrackIds.map(lti => lti.album_id)),
-      favouriteTrackIds: new Set(favouriteTrackIds),
-      favouriteAlbumIds: new Set(favouriteAlbumIds),
-      favouritePlaylistIds: new Set(favouritePlaylistIds),
-      favouriteRecordingIds: new Set(favouriteRecordingIds),
-      favouriteWorkIds: new Set(favouriteWorkIds),
-      favouriteComposerIds: new Set(favouriteComposerIds),
-      favouritePerformerIds: new Set(favouritePerformerIds),
-    })
-  },
+  //   set({
+  //     libraryTrackIds: new Set(libraryTrackIds.map(lti => lti.id)),
+  //     libraryAlbumIds: new Set(libraryTrackIds.map(lti => lti.album_id)),
+  //     favouriteTrackIds: new Set(favouriteTrackIds),
+  //     favouriteAlbumIds: new Set(favouriteAlbumIds),
+  //     favouritePlaylistIds: new Set(favouritePlaylistIds),
+  //     favouriteRecordingIds: new Set(favouriteRecordingIds),
+  //     favouriteWorkIds: new Set(favouriteWorkIds),
+  //     favouriteComposerIds: new Set(favouriteComposerIds),
+  //     favouritePerformerIds: new Set(favouritePerformerIds),
+  //   })
+  // },
 
-  addAlbumToLibrary: async data => {
-    const libraryTrackIds = await api.addAlbumToLibrary(data)
+  // addAlbumToLibrary: async data => {
+  //   const libraryTrackIds = await api.addAlbumToLibrary(data)
 
-    set({
-      libraryTrackIds: new Set(libraryTrackIds.map(lti => lti.id)),
-      libraryAlbumIds: new Set(libraryTrackIds.map(lti => lti.album_id)),
-    })
-  },
+  //   set({
+  //     libraryTrackIds: new Set(libraryTrackIds.map(lti => lti.id)),
+  //     libraryAlbumIds: new Set(libraryTrackIds.map(lti => lti.album_id)),
+  //   })
+  // },
 
-  removeAlbumFromLibrary: async data => {
-    const libraryTrackIds = await api.removeAlbumFromLibrary(data)
+  // removeAlbumFromLibrary: async data => {
+  //   const libraryTrackIds = await api.removeAlbumFromLibrary(data)
 
-    set({
-      libraryTrackIds: new Set(libraryTrackIds.map(lti => lti.id)),
-      libraryAlbumIds: new Set(libraryTrackIds.map(lti => lti.album_id)),
-    })
-  },
+  //   set({
+  //     libraryTrackIds: new Set(libraryTrackIds.map(lti => lti.id)),
+  //     libraryAlbumIds: new Set(libraryTrackIds.map(lti => lti.album_id)),
+  //   })
+  // },
 
-  addTrackToLibrary: async data => {
-    const libraryTrackIds = await api.addTrackToLibrary(data)
+  // addTrackToLibrary: async data => {
+  //   const libraryTrackIds = await api.addTrackToLibrary(data)
 
-    set({
-      libraryTrackIds: new Set(libraryTrackIds.map(lti => lti.id)),
-      libraryAlbumIds: new Set(libraryTrackIds.map(lti => lti.album_id)),
-    })
-  },
+  //   set({
+  //     libraryTrackIds: new Set(libraryTrackIds.map(lti => lti.id)),
+  //     libraryAlbumIds: new Set(libraryTrackIds.map(lti => lti.album_id)),
+  //   })
+  // },
 
-  removeTrackFromLibrary: async data => {
-    const libraryTrackIds = await api.removeTrackFromLibrary(data)
+  // removeTrackFromLibrary: async data => {
+  //   const libraryTrackIds = await api.removeTrackFromLibrary(data)
 
-    set({
-      libraryTrackIds: new Set(libraryTrackIds.map(lti => lti.id)),
-      libraryAlbumIds: new Set(libraryTrackIds.map(lti => lti.album_id)),
-    })
-  },
+  //   set({
+  //     libraryTrackIds: new Set(libraryTrackIds.map(lti => lti.id)),
+  //     libraryAlbumIds: new Set(libraryTrackIds.map(lti => lti.album_id)),
+  //   })
+  // },
 
-  favouriteAlbum: async data => {
-    const favouriteAlbumIds = await api.favouriteAlbum(data)
+  // favouriteAlbum: async data => {
+  //   const favouriteAlbumIds = await api.favouriteAlbum(data)
 
-    set({ favouriteAlbumIds: new Set(favouriteAlbumIds) })
-  },
+  //   set({ favouriteAlbumIds: new Set(favouriteAlbumIds) })
+  // },
 
-  unfavouriteAlbum: async data => {
-    const favouriteAlbumIds = await api.unfavouriteAlbum(data)
+  // unfavouriteAlbum: async data => {
+  //   const favouriteAlbumIds = await api.unfavouriteAlbum(data)
 
-    set({ favouriteAlbumIds: new Set(favouriteAlbumIds) })
-  },
+  //   set({ favouriteAlbumIds: new Set(favouriteAlbumIds) })
+  // },
 
-  favouritePlaylist: async data => {
-    const favouritePlaylistIds = await api.favouritePlaylist(data)
+  // favouritePlaylist: async data => {
+  //   const favouritePlaylistIds = await api.favouritePlaylist(data)
 
-    set({ favouritePlaylistIds: new Set(favouritePlaylistIds) })
-  },
+  //   set({ favouritePlaylistIds: new Set(favouritePlaylistIds) })
+  // },
 
-  unfavouritePlaylist: async data => {
-    const favouritePlaylistIds = await api.unfavouritePlaylist(data)
+  // unfavouritePlaylist: async data => {
+  //   const favouritePlaylistIds = await api.unfavouritePlaylist(data)
 
-    set({ favouritePlaylistIds: new Set(favouritePlaylistIds) })
-  },
+  //   set({ favouritePlaylistIds: new Set(favouritePlaylistIds) })
+  // },
 
-  favouriteTrack: async data => {
-    const favouriteTrackIds = await api.favouriteTrack(data)
+  // favouriteTrack: async data => {
+  //   const favouriteTrackIds = await api.favouriteTrack(data)
 
-    set({ favouriteTrackIds: new Set(favouriteTrackIds) })
-  },
+  //   set({ favouriteTrackIds: new Set(favouriteTrackIds) })
+  // },
 
-  unfavouriteTrack: async data => {
-    const favouriteTrackIds = await api.unfavouriteTrack(data)
+  // unfavouriteTrack: async data => {
+  //   const favouriteTrackIds = await api.unfavouriteTrack(data)
 
-    set({ favouriteTrackIds: new Set(favouriteTrackIds) })
-  },
+  //   set({ favouriteTrackIds: new Set(favouriteTrackIds) })
+  // },
 
-  favouriteRecording: async data => {
-    const favouriteRecordingIds = await api.favouriteRecording(data)
+  // favouriteRecording: async data => {
+  //   const favouriteRecordingIds = await api.favouriteRecording(data)
 
-    set({ favouriteRecordingIds: new Set(favouriteRecordingIds) })
-  },
+  //   set({ favouriteRecordingIds: new Set(favouriteRecordingIds) })
+  // },
 
-  unfavouriteRecording: async data => {
-    const favouriteRecordingIds = await api.unfavouriteRecording(data)
+  // unfavouriteRecording: async data => {
+  //   const favouriteRecordingIds = await api.unfavouriteRecording(data)
 
-    set({ favouriteRecordingIds: new Set(favouriteRecordingIds) })
-  },
+  //   set({ favouriteRecordingIds: new Set(favouriteRecordingIds) })
+  // },
 
-  favouriteWork: async data => {
-    const favouriteWorkIds = await api.favouriteWork(data)
+  // favouriteWork: async data => {
+  //   const favouriteWorkIds = await api.favouriteWork(data)
 
-    set({ favouriteWorkIds: new Set(favouriteWorkIds) })
-  },
+  //   set({ favouriteWorkIds: new Set(favouriteWorkIds) })
+  // },
 
-  unfavouriteWork: async data => {
-    const favouriteWorkIds = await api.unfavouriteWork(data)
+  // unfavouriteWork: async data => {
+  //   const favouriteWorkIds = await api.unfavouriteWork(data)
 
-    set({ favouriteWorkIds: new Set(favouriteWorkIds) })
-  },
+  //   set({ favouriteWorkIds: new Set(favouriteWorkIds) })
+  // },
 
-  favouriteComposer: async data => {
-    const favouriteComposerIds = await api.favouriteComposer(data)
+  // favouriteComposer: async data => {
+  //   const favouriteComposerIds = await api.favouriteComposer(data)
 
-    set({ favouriteComposerIds: new Set(favouriteComposerIds) })
-  },
+  //   set({ favouriteComposerIds: new Set(favouriteComposerIds) })
+  // },
 
-  unfavouriteComposer: async data => {
-    const favouriteComposerIds = await api.unfavouriteComposer(data)
+  // unfavouriteComposer: async data => {
+  //   const favouriteComposerIds = await api.unfavouriteComposer(data)
 
-    set({ favouriteComposerIds: new Set(favouriteComposerIds) })
-  },
+  //   set({ favouriteComposerIds: new Set(favouriteComposerIds) })
+  // },
 
-  favouritePerformer: async data => {
-    const favouritePerformerIds = await api.favouritePerformer(data)
+  // favouritePerformer: async data => {
+  //   const favouritePerformerIds = await api.favouritePerformer(data)
 
-    set({ favouritePerformerIds: new Set(favouritePerformerIds) })
-  },
+  //   set({ favouritePerformerIds: new Set(favouritePerformerIds) })
+  // },
 
-  unfavouritePerformer: async data => {
-    const favouritePerformerIds = await api.unfavouritePerformer(data)
+  // unfavouritePerformer: async data => {
+  //   const favouritePerformerIds = await api.unfavouritePerformer(data)
 
-    set({ favouritePerformerIds: new Set(favouritePerformerIds) })
-  },
+  //   set({ favouritePerformerIds: new Set(favouritePerformerIds) })
+  // },
 
-  createdPlaylists: [],
+  // createdPlaylists: [],
 
-  setCreatedPlaylist: async () => {
-    const createdPlaylists = await api.createdPlaylists()
-    set({ createdPlaylists })
-  },
+  // setCreatedPlaylist: async () => {
+  //   const createdPlaylists = await api.createdPlaylists()
+  //   set({ createdPlaylists })
+  // },
 
-  createPlaylist: async data => {
-    const createdPlaylists = await api.createPlaylist(data)
-    set({ createdPlaylists })
-  },
+  // createPlaylist: async data => {
+  //   const createdPlaylists = await api.createPlaylist(data)
+  //   set({ createdPlaylists })
+  // },
 
-  deletePlaylist: async data => {
-    const createdPlaylists = await api.deletePlaylist(data)
-    set({ createdPlaylists })
-  },
+  // deletePlaylist: async data => {
+  //   const createdPlaylists = await api.deletePlaylist(data)
+  //   set({ createdPlaylists })
+  // },
 
-  editPlaylist: async data => {
-    const createdPlaylists = await api.editPlaylist(data)
-    set({ createdPlaylists })
-  },
+  // editPlaylist: async data => {
+  //   const createdPlaylists = await api.editPlaylist(data)
+  //   set({ createdPlaylists })
+  // },
 }))
 
 export default useStore

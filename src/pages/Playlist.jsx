@@ -11,23 +11,20 @@ const Playlist = ({ id: activeId }) => {
     queryFn: () => api.playlist({ id }),
     queryKey: ['playlist', id],
   })
-  console.log('console: data', data)
-  const playlist = data || []
+
+  const { tracks = [], title = '', user_id } = data || {}
   const { setQueuePlay } = usePlayer()
-  const { tracks = [], title = '', user_id } = playlist
-  const { isFavourite } = useStatus({ id, type: 'playlist' })
-  const { handleFavourite, handleUnfavourite } = useActions({ ...playlist, type: 'playlist' })
+  const { isFavourite } = useStatus({
+    id,
+    type: 'playlist',
+  })
+  const { favourite, unfavourite } = useActions()
   // store
   const userId = 1
   const isCreatedByUser = userId === user_id
 
   const handlePlayClick = ({ index }) => {
-    setQueuePlay({ queue: playlist.tracks, index })
-  }
-
-  const handleRemoveTrackFromPlaylist = async ({ id: trackId }) => {
-    await api.removeTrackFromPlaylist({ id: trackId, playlistId: id })
-    refetch()
+    setQueuePlay({ queue: tracks, index })
   }
 
   return (
@@ -36,24 +33,41 @@ const Playlist = ({ id: activeId }) => {
       <div className="flex">
         <div>
           <div>{title}</div>
-          <button onClick={() => handlePlayClick({ index: 0 })}>▶ </button>
+          <button onClick={() => handlePlayClick({ index: 0 })}>
+            ▶{' '}
+          </button>
           {!isFavourite({ id, type: 'playlist' }) && (
-            <button onClick={() => handleFavourite({ id, type: 'playlist' })}>Favourite</button>
+            <button
+              onClick={() =>
+                favourite({ id, type: 'playlist' })
+              }>
+              Favourite
+            </button>
           )}
           {!!isFavourite({ id, type: 'playlist' }) && (
-            <button onClick={() => handleUnfavourite({ id, type: 'playlist' })}>Unfavourite</button>
+            <button
+              onClick={() =>
+                unfavourite({ id, type: 'playlist' })
+              }>
+              Unfavourite
+            </button>
           )}
           <Menu
-            actions={[...(isCreatedByUser ? ['EDIT', 'DELETE'] : []), 'PLAYLIST', 'FAVOURITE']}
-            target={{ ...playlist, type: 'playlist' }}
+            actions={[
+              ...(isCreatedByUser
+                ? ['EDIT_PLAYLIST', 'DELETE_PLAYLIST']
+                : []),
+              'ADD_TO_PLAYLIST',
+              'TOGGLE_FAVOURITE',
+            ]}
+            target={{ ...data, type: 'playlist' }}
           />
         </div>
       </div>
       {/* 专辑曲目 */}
       <TracksGrouped
-        tracks={tracks}
+        tracks={tracks.map(t => ({ ...t, playlist_id: id }))}
         hasRemoveTrackFromPlaylist={isCreatedByUser}
-        onRemoveTrackFromPlaylist={handleRemoveTrackFromPlaylist}
       />
     </div>
   )

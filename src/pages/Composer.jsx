@@ -8,7 +8,7 @@ import ArtistList from '../components/ArtistList.jsx'
 
 const Composer = ({ id: activeId }) => {
   const id = Number(useParams().id) || activeId
-  const { result } = useQuery({
+  const { data } = useQuery({
     queryFn: () => api.composer({ id }),
     queryKey: ['composer', id],
   })
@@ -20,9 +20,9 @@ const Composer = ({ id: activeId }) => {
     playlists = [],
     albums = [],
     relatives = [],
-  } = result || {}
+  } = data || {}
   const { isFavourite } = useStatus()
-  const { handleFavourite, handleUnfavourite, handleFetchTracksPlay, handleNavigateTo } =
+  const { favourite, unfavourite, fetchTracksPlay, navigateTo } =
     useActions()
 
   return (
@@ -32,10 +32,20 @@ const Composer = ({ id: activeId }) => {
         <div className="text-lg font-semibold">{name}</div>
         <div>
           {!isFavourite({ type: 'composer', id }) && (
-            <button onClick={() => handleFavourite({ type: 'Composer', id })}>Favourite</button>
+            <button
+              onClick={() =>
+                favourite({ type: 'Composer', id })
+              }>
+              favourite
+            </button>
           )}
           {!!isFavourite({ type: 'composer', id }) && (
-            <button onClick={() => handleUnfavourite({ type: 'Composer', id })}>Unfavourite</button>
+            <button
+              onClick={() =>
+                unfavourite({ type: 'Composer', id })
+              }>
+              Unfavourite
+            </button>
           )}
         </div>
       </div>
@@ -43,10 +53,22 @@ const Composer = ({ id: activeId }) => {
       {/* 推荐专辑 */}
       <div className="font-semibold">Recommend Album:</div>
       <div>
-        <span onClick={() => handleNavigateTo({ type: 'album', id: recommend_album.id })}>
+        <span
+          onClick={() =>
+            navigateTo({
+              type: 'album',
+              id: recommend_album.id,
+            })
+          }>
           {recommend_album.title}
         </span>
-        <button onClick={() => handleFetchTracksPlay({ type: 'album', id: recommend_album.id })}>
+        <button
+          onClick={() =>
+            fetchTracksPlay({
+              type: 'album',
+              id: recommend_album.id,
+            })
+          }>
           {' '}
           ▶
         </button>

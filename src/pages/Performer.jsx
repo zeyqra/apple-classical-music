@@ -7,7 +7,10 @@ import ArtistList from '../components/ArtistList.jsx'
 
 const Performer = ({ id: activeId }) => {
   const id = Number(useParams().id) || activeId
-  const { result } = useQuery({ queryFn: api.performer, params: { id } })
+  const { data } = useQuery({
+    queryKey: ['performer', id],
+    queryFn: () => api.performer({ id }),
+  })
 
   const {
     name,
@@ -16,9 +19,9 @@ const Performer = ({ id: activeId }) => {
     albums = [],
     relatives = [],
     cooperators = [],
-  } = result || {}
+  } = data || {}
   const { isFavourite } = useStatus()
-  const { handleFavourite, handleUnfavourite } = useActions()
+  const { favourite, unfavourite } = useActions()
 
   return (
     <div>
@@ -29,10 +32,18 @@ const Performer = ({ id: activeId }) => {
         </div>
         <div>
           {!isFavourite({ type: 'performer', id }) && (
-            <button onClick={() => handleFavourite({ type: 'performer', id })}>Favourite</button>
+            <button
+              onClick={() =>
+                favourite({ type: 'performer', id })
+              }>
+              Favourite
+            </button>
           )}
           {!!isFavourite({ type: 'performer', id }) && (
-            <button onClick={() => handleUnfavourite({ type: 'performer', id })}>
+            <button
+              onClick={() =>
+                unfavourite({ type: 'performer', id })
+              }>
               Unfavourite
             </button>
           )}

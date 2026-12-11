@@ -1,7 +1,7 @@
 import { useActions } from '../hooks'
 
 const Artist = ({ list }) => {
-  const { handleNavigateTo } = useActions()
+  const { navigateTo } = useActions()
 
   return (
     <div>
@@ -9,8 +9,11 @@ const Artist = ({ list }) => {
         <div
           key={id + ' ' + roles?.join(',')}
           onClick={() =>
-            handleNavigateTo({
-              type: roles?.includes('Composer') || !roles ? 'composer' : 'performer',
+            navigateTo({
+              type:
+                roles?.includes('Composer') || !roles
+                  ? 'composer'
+                  : 'performer',
               id: id,
             })
           }>

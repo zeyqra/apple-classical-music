@@ -3,7 +3,11 @@ import Dropdown from './ClickMenu'
 import Hoverdown from './HoverMenu'
 import Dialog from './Dialog'
 import { useState } from 'react'
-import { addTrackToPlaylist, removeTrackFromPlaylist, collectPlaylist } from '../api'
+import {
+  addTrackToPlaylist,
+  removeTrackFromPlaylist,
+  collectPlaylist,
+} from '../api'
 // 专辑 | 播放列表 | 曲目 | 录音
 // 播放
 // 添加到资料库
@@ -14,11 +18,25 @@ import { addTrackToPlaylist, removeTrackFromPlaylist, collectPlaylist } from '..
 // 前往作品
 // 个人收藏
 
-const ActionsMenu = ({ type, albumId, trackIds, playlist, playFn }) => {
-  const libraryTrackIds = useStore(state => state.libraryTrackIds)
-  const addTracksToLibrary = useStore(state => state.addTracksToLibrary)
-  const removeTracksFromLibrary = useStore(state => state.removeTracksFromLibrary)
-  const playlistCreated = useStore(state => state.playlistCreated)
+const ActionsMenu = ({
+  type,
+  albumId,
+  trackIds,
+  playlist,
+  playFn,
+}) => {
+  const libraryTrackIds = useStore(
+    state => state.libraryTrackIds
+  )
+  const addTracksToLibrary = useStore(
+    state => state.addTracksToLibrary
+  )
+  const removeTracksFromLibrary = useStore(
+    state => state.removeTracksFromLibrary
+  )
+  const playlistCreated = useStore(
+    state => state.playlistCreated
+  )
   const createPlaylist = useStore(state => state.createPlaylist)
   const removePlaylist = useStore(state => state.removePlaylist)
   const [isDialogOpen, setIsDialogOpen] = useState(false)
@@ -40,7 +58,9 @@ const ActionsMenu = ({ type, albumId, trackIds, playlist, playFn }) => {
   }
 
   const handleCreateClick = async () => {
-    const newPlaylist = await createPlaylist({ title: dialogTitle })
+    const newPlaylist = await createPlaylist({
+      title: dialogTitle,
+    })
     handleAddToPlaylist(newPlaylist.id)
   }
   const handleAddToPlaylist = async targetId => {
@@ -64,8 +84,10 @@ const ActionsMenu = ({ type, albumId, trackIds, playlist, playFn }) => {
         <div>
           {playFn && <div onClick={playFn}>播放</div>}
 
-          {type === 'playlist' ? null : isInLibrary ? (
-            <div onClick={handleRemoveFromLibrary}>从资料库删除</div>
+          {type === 'ADD_TO_PLAYLIST' ? null : isInLibrary ? (
+            <div onClick={handleRemoveFromLibrary}>
+              从资料库删除
+            </div>
           ) : (
             <div onClick={handleAddToLibrary}>添加到资料库</div>
           )}
@@ -74,20 +96,32 @@ const ActionsMenu = ({ type, albumId, trackIds, playlist, playFn }) => {
             trigger={<div>添加到播放列表</div>}
             menu={
               <div>
-                <div onClick={handleOpenDialog}>新建播放列表</div>
-                <Dialog isOpen={isDialogOpen} onClose={() => setIsDialogOpen(false)}>
+                <div onClick={handleOpenDialog}>
+                  新建播放列表
+                </div>
+                <Dialog
+                  isOpen={isDialogOpen}
+                  onClose={() => setIsDialogOpen(false)}>
                   <h3>新播放列表</h3>
                   <input
                     className="block"
                     type="text"
-                    onChange={e => setDialogTitle(e.target.value)}
+                    onChange={e =>
+                      setDialogTitle(e.target.value)
+                    }
                     placeholder="播放列表标题"
                   />
-                  <button onClick={() => setIsDialogOpen(false)}>取消</button>
-                  <button onClick={handleCreateClick}>创建</button>
+                  <button onClick={() => setIsDialogOpen(false)}>
+                    取消
+                  </button>
+                  <button onClick={handleCreateClick}>
+                    创建
+                  </button>
                 </Dialog>
                 {playlistCreated.map(p => (
-                  <div key={p.id} onClick={() => handleAddToPlaylist(p.id)}>
+                  <div
+                    key={p.id}
+                    onClick={() => handleAddToPlaylist(p.id)}>
                     {p.title || '无'}
                   </div>
                 ))}
@@ -95,9 +129,12 @@ const ActionsMenu = ({ type, albumId, trackIds, playlist, playFn }) => {
             }
           />
 
-          {type === 'playlist' && playlist?.user_id === 1 && (
-            <div onClick={handleDeletePlaylist}>删除播放列表</div>
-          )}
+          {type === 'ADD_TO_PLAYLIST' &&
+            playlist?.user_id === 1 && (
+              <div onClick={handleDeletePlaylist}>
+                删除播放列表
+              </div>
+            )}
         </div>
       }
     />

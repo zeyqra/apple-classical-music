@@ -1,6 +1,20 @@
 export class QueryClient {
   queryCache = new Map()
 
+  initQuery({ queryKey, initialData }) {
+    if (this.hasKey(queryKey)) return
+
+    this.setQuery(queryKey, {
+      data: initialData,
+      error: null,
+      status: 'idle',
+      invalidated: true,
+      listeners: new Set(),
+      requestId: 0,
+      fetchInvalid: false,
+    })
+  }
+
   getQueryData(queryKey) {
     return this.queryCache.get(this.stringifyKey(queryKey))?.data
   }
@@ -10,7 +24,7 @@ export class QueryClient {
     if (!this.hasKey(queryKey)) return
 
     const query = this.getQuery(queryKey)
-    this.queryCache.setQuery(queryKey, {
+    this.setQuery(queryKey, {
       ...query,
       data:
         typeof updater === 'function'
@@ -32,26 +46,13 @@ export class QueryClient {
       ...query,
       invalidated: true,
       requestId: query.requestId + 1,
-      fetchInvalid: true,
+      fetchInvalid: query.status === 'fetch' ? true : false,
     })
     this.notify(queryKey)
   }
 
   // 可能的请求去重
   async fetchQuery({ queryKey, queryFn, mapper }) {
-    const hasKey = this.hasKey(queryKey)
-    if (!hasKey) {
-      this.setQuery(queryKey, {
-        data: null,
-        error: null,
-        status: 'idle',
-        invalidated: true,
-        listeners: new Set(),
-        requestId: 0,
-        fetchInvalid: false,
-      })
-    }
-
     const query = this.getQuery(queryKey)
     const { invalidated, status, fetchInvalid } = query
     if (!invalidated) return
@@ -94,6 +95,7 @@ export class QueryClient {
 
   subscribe(queryKey, listener) {
     const query = this.getQuery(queryKey)
+    if (!query) return () => {}
     query.listeners.add(listener)
 
     return () => {

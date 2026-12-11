@@ -1,20 +1,31 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import VerticalList from './VerticalList'
 
 const ListContent = ({ list, renderContent }) => {
   const [activeId, setActiveId] = useState(null)
 
-  const currentId = list.some(l => l.id === activeId) ? activeId : list[0]?.id
+  useEffect(() => {
+    setActiveId(
+      list.find(it => it.id === activeId)?.id ||
+        list[0]?.id ||
+        null
+    )
+  }, [list])
+
   return (
     <div className="h-screen w-full overflow-hidden flex">
       {/* 列表 */}
       <div className="w-65">
-        <VerticalList list={list} activeId={currentId} onItemClick={({ id }) => setActiveId(id)} />
+        <VerticalList
+          list={list}
+          activeId={activeId}
+          onItemClick={({ id }) => setActiveId(id)}
+        />
       </div>
 
       {/* 内容 */}
       <div className="w-[calc(100%-16.25rem)] flex flex-col">
-        {currentId && renderContent({ id: currentId })}
+        {activeId && renderContent({ id: activeId })}
       </div>
     </div>
   )

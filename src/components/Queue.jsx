@@ -13,7 +13,7 @@ const Queue = () => {
   const restQueue = queue.slice(index + 1)
   const tracksGrouped = tracksGroupByRecording(restQueue)
 
-  const { handleNavigateTo } = useActions()
+  const { navigateTo } = useActions()
 
   const handlePlayTrack = ({ index }) => {
     !isPlay && setIsPlay(true)
@@ -27,17 +27,31 @@ const Queue = () => {
   return (
     <div>
       {tracksGrouped.map(
-        ({ recording: { id, work_id, composer_name, work_title, performers }, tracks }) => {
+        ({
+          recording: {
+            id,
+            work_id,
+            composer_name,
+            work_title,
+            performers,
+          },
+          tracks,
+        }) => {
           return (
             // 录音组
             <div key={tracks[0].id}>
               {/* 录音信息 */}
               <div className="flex">
                 <div>
-                  <div onClick={() => handleNavigateTo({ type: 'work', id: work_id })}>
+                  <div
+                    onClick={() =>
+                      navigateTo({ type: 'work', id: work_id })
+                    }>
                     {composer_name}: {work_title} {'>'}
                   </div>
-                  <div>{performers.map(p => p.name).join(' / ')}</div>
+                  <div>
+                    {performers.map(p => p.name).join(' / ')}
+                  </div>
                 </div>
               </div>
 
@@ -47,18 +61,31 @@ const Queue = () => {
                   <div className="relative" key={t.id}>
                     <button
                       onClick={() =>
-                        handleRemoveTrack({ index: queue.findIndex(tk => tk.id === t.id) })
+                        handleRemoveTrack({
+                          index: queue.findIndex(
+                            tk => tk.id === t.id
+                          ),
+                        })
                       }>
                       -
                     </button>
                     <span
                       onDoubleClick={() =>
-                        handlePlayTrack({ index: queue.findIndex(tk => tk.id === t.id) })
+                        handlePlayTrack({
+                          index: queue.findIndex(
+                            tk => tk.id === t.id
+                          ),
+                        })
                       }>
                       {t.title}{' '}
                     </span>
                     <Menu
-                      actions={['LIBRARY', 'PLAYLIST', 'TO_ALBUM', 'FAVOURITE']}
+                      actions={[
+                        'TOGGLE_LIBRARY',
+                        'ADD_TO_PLAYLIST',
+                        'TO_ALBUM',
+                        'TOGGLE_FAVOURITE',
+                      ]}
                       target={{ ...t, type: 'track' }}
                     />
                   </div>

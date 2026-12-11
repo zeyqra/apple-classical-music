@@ -1,16 +1,25 @@
-import useStore from '../store.js'
+import api from '../api.js'
 import ListContent from '../components/ListContent.jsx'
+import { useQuery } from '../hooks.js'
 import Playlist from './Playlist.jsx'
 
 const CreatedPlaylists = () => {
-  const createdPlaylists = useStore(state => state.createdPlaylists)
+  const { data: createdPlaylists } = useQuery({
+    queryKey: ['createdPlaylists'],
+    queryFn: api.createdPlaylists,
+  })
 
   const playlistList = (createdPlaylists || []).map(a => ({
     id: a.id,
     title: a.title,
   }))
 
-  return <ListContent list={playlistList} renderContent={({ id }) => <Playlist id={id} />} />
+  return (
+    <ListContent
+      list={playlistList}
+      renderContent={({ id }) => <Playlist id={id} />}
+    />
+  )
 }
 
 export default CreatedPlaylists

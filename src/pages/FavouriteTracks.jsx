@@ -1,12 +1,13 @@
 import { useQuery } from '../hooks.js'
 import api from '../api.js'
 import TracksGrouped from '../components/TracksGrouped.jsx'
-import useStore from '../store.js'
 
 const FavouriteTracks = () => {
-  const favouriteTrackIds = useStore(state => state.favouriteTrackIds)
-  const { result } = useQuery({ queryFn: api.favouriteTracks, deps: [favouriteTrackIds] })
-  const tracks = result || []
+  const { data } = useQuery({
+    queryKey: ['favouriteTracks'],
+    queryFn: api.favouriteTracks,
+  })
+  const tracks = data || []
 
   return <TracksGrouped tracks={tracks} />
 }

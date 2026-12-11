@@ -6,19 +6,25 @@ import ArtistList from '../components/ArtistList.jsx'
 
 const Work = ({ id: activeId }) => {
   const id = Number(useParams().id) || activeId
-  const { result } = useQuery({ queryFn: api.recording, params: { id } })
+  const { data } = useQuery({
+    queryKey: ['recording', id],
+    queryFn: () => api.recording({ id }),
+  })
   const {
     work_title = '',
     albums = [],
     composer: { id: composer_id, name: composer_name } = {},
     composer,
     performers = [],
-  } = result || {}
+  } = data || {}
 
   const { isFavourite } = useStatus()
-  const { handleFavourite, handleUnfavourite, handleNavigateTo } = useActions()
+  const { favourite, unfavourite, navigateTo } = useActions()
 
-  const artists = [{ ...composer, roles: ['Composer'] }, ...performers]
+  const artists = [
+    { ...composer, roles: ['Composer'] },
+    ...performers,
+  ]
 
   return (
     <div>
@@ -26,7 +32,8 @@ const Work = ({ id: activeId }) => {
       <div className="flex">
         <div>
           <div className="text-lg">
-            <span>{composer_name}</span>: <span>{work_title}</span>
+            <span>{composer_name}</span>:{' '}
+            <span>{work_title}</span>
           </div>
           <div className="text-lg font-semibold">
             {performers.map(pfm => (
@@ -35,10 +42,18 @@ const Work = ({ id: activeId }) => {
           </div>
         </div>
         {!isFavourite({ id, type: 'recording' }) && (
-          <button onClick={() => handleFavourite({ id, type: 'recording' })}>Favourite</button>
+          <button
+            onClick={() => favourite({ id, type: 'recording' })}>
+            Favourite
+          </button>
         )}
         {!!isFavourite({ id, type: 'recording' }) && (
-          <button onClick={() => handleUnfavourite({ id, type: 'recording' })}>Unfavourite</button>
+          <button
+            onClick={() =>
+              unfavourite({ id, type: 'recording' })
+            }>
+            Unfavourite
+          </button>
         )}
       </div>
 
@@ -47,7 +62,9 @@ const Work = ({ id: activeId }) => {
       <AlbumList list={albums} />
 
       {/* Listen in this recording */}
-      <h1 className="font-semibold">Artists In This Recording:</h1>
+      <h1 className="font-semibold">
+        Artists In This Recording:
+      </h1>
       <ArtistList list={artists} />
     </div>
   )

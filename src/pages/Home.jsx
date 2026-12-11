@@ -3,10 +3,13 @@ import MediaList from '../components/MediaList'
 import { useQuery } from '../hooks'
 
 const Home = () => {
-  const { result } = useQuery({ queryFn: api.mixlist })
+  const { data } = useQuery({
+    queryKey: ['mixList'],
+    queryFn: api.mixlist,
+  })
   return (
     <div>
-      <MediaList list={result || []} />
+      <MediaList list={data || []} />
     </div>
   )
 }

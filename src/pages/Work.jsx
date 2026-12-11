@@ -5,8 +5,11 @@ import RecordingList from '../components/RecordingList.jsx'
 import WorkList from '../components/WorkList.jsx'
 
 const Work = ({ id: activeId }) => {
-  const id = useParams().id || activeId
-  const { result } = useQuery({ queryFn: api.work, params: { id } })
+  const id = Number(useParams().id) || activeId
+  const { data } = useQuery({
+    queryKey: ['work', id],
+    queryFn: () => api.work({ id }),
+  })
   const {
     title = '',
     composer_id,
@@ -14,10 +17,10 @@ const Work = ({ id: activeId }) => {
     recommend_album = {},
     recordings = [],
     relatives = [],
-  } = result || {}
+  } = data || {}
 
   const { isFavourite } = useStatus()
-  const { handleFavourite, handleUnfavourite, handleFetchTracksPlay, handleNavigateTo } =
+  const { favourite, unfavourite, fetchTracksPlay, navigateTo } =
     useActions()
 
   return (
@@ -25,25 +28,43 @@ const Work = ({ id: activeId }) => {
       {/* 作品信息 */}
       <div className="flex">
         <div className="text-lg font-semibold">
-          <span onClick={() => handleNavigateTo({ type: 'composer', id: composer_id })}>
+          <span
+            onClick={() =>
+              navigateTo({ type: 'composer', id: composer_id })
+            }>
             {composer_name}
           </span>
           : <span>{title}</span>
         </div>
         {!isFavourite({ id, type: 'work' }) && (
-          <button onClick={() => handleFavourite({ id, type: 'work' })}>Favourite</button>
+          <button
+            onClick={() => favourite({ id, type: 'work' })}>
+            Favourite
+          </button>
         )}
         {!!isFavourite({ id, type: 'work' }) && (
-          <button onClick={() => handleUnfavourite({ id, type: 'work' })}>Unfavourite</button>
+          <button
+            onClick={() => unfavourite({ id, type: 'work' })}>
+            Unfavourite
+          </button>
         )}
       </div>
       {/* 推荐专辑 */}
       <h1 className="font-semibold">Recommende Album:</h1>
       <div className="flex">
-        <div onClick={() => handleNavigateTo({ type: 'album', id: recommend_album.id })}>
+        <div
+          onClick={() =>
+            navigateTo({ type: 'album', id: recommend_album.id })
+          }>
           {recommend_album.title}
         </div>
-        <button onClick={() => handleFetchTracksPlay({ type: 'album', id: recommend_album.id })}>
+        <button
+          onClick={() =>
+            fetchTracksPlay({
+              type: 'album',
+              id: recommend_album.id,
+            })
+          }>
           ▶
         </button>
       </div>

@@ -8,21 +8,28 @@ import { usePlayer } from '../PlayerContext.jsx'
 
 const Album = ({ id: activeId }) => {
   const id = Number(useParams().id) || activeId
-  const { result } = useQuery({
+  const { data: album } = useQuery({
     queryFn: () => api.album({ id }),
     queryKey: ['album', id],
   })
 
-  const { tracks = [], title = '', performers = [], composers = [] } = result || {}
+  const {
+    tracks = [],
+    title = '',
+    performers = [],
+    composers = [],
+  } = album || {}
   const { setQueuePlay } = usePlayer()
   const { isInLibrary } = useStatus()
-  const { handleAddToLibrary, handleNavigateTo } = useActions()
+  const { addToLibrary, navigateTo } = useActions()
 
   const handlePlayClick = ({ index }) => {
     setQueuePlay({ queue: tracks, index })
   }
 
-  const artists = composers.map(c => ({ ...c, roles: ['Composer'] })).concat(performers)
+  const artists = composers
+    .map(c => ({ ...c, roles: ['Composer'] }))
+    .concat(performers)
 
   return (
     <div>
@@ -30,14 +37,27 @@ const Album = ({ id: activeId }) => {
       <div className="flex">
         <div>
           <div className="text-lg font-semibold">{title}</div>
-          <div className="text-lg">{performers.map(p => p.name).join(' / ')}</div>
-          <button onClick={() => handlePlayClick({ index: 0 })}>▶ </button>
+          <div className="text-lg">
+            {performers.map(p => p.name).join(' / ')}
+          </div>
+          <button onClick={() => handlePlayClick({ index: 0 })}>
+            ▶{' '}
+          </button>
           {!isInLibrary({ id, type: 'album' }) && (
-            <button onClick={() => handleAddToLibrary({ id, type: 'album' })}>+ </button>
+            <button
+              onClick={() =>
+                addToLibrary({ id, type: 'album' })
+              }>
+              +{' '}
+            </button>
           )}
           <Menu
-            actions={['LIBRARY', 'PLAYLIST', 'FAVOURITE']}
-            target={{ ...result, type: 'album' }}
+            actions={[
+              'TOGGLE_LIBRARY',
+              'ADD_TO_PLAYLIST',
+              'TOGGLE_FAVOURITE',
+            ]}
+            target={{ ...album, type: 'album' }}
           />
         </div>
       </div>
