@@ -16,6 +16,11 @@ const Header = () => {
     if (isSbOpen && sbType === 'queue') setIsSbOpen(false)
     setSbType('queue')
   }
+  const handleInfoClick = () => {
+    if (!isSbOpen) setIsSbOpen(true)
+    if (isSbOpen && sbType === 'info') setIsSbOpen(false)
+    setSbType('info')
+  }
   return (
     <div className="flex justify-between border-b border-zinc-500">
       {/* 按钮 */}
@@ -59,6 +64,7 @@ const Header = () => {
       <VolBar {...volumn} />
 
       {/* lyric queue*/}
+      <button onClick={handleInfoClick}>INFO</button>
       <button onClick={handleQueueClick}>QEN</button>
     </div>
   )

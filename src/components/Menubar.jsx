@@ -1,12 +1,15 @@
 import { NavLink } from 'react-router-dom'
+import SearchInput from './SearchInput'
 
 const Menubar = () => {
   return (
     <div className="flex flex-col h-full">
-      {/* logo + 搜索栏 */}
+      {/* logo、搜索 */}
       <div className="sticky top-0">
         <h1>Apple Music Classical </h1>
+        <SearchInput />
       </div>
+      {/* 首页、浏览、 */}
       <div className="overflow-y-auto">
         <div className="flex flex-col">
           <NavLink to="/">Home</NavLink>
@@ -26,15 +29,21 @@ const Menubar = () => {
             <NavLink to="favourite/albums">Album</NavLink>
             <NavLink to="favourite/playlists">Playlists</NavLink>
             <NavLink to="favourite/tracks">Tracks</NavLink>
-            <NavLink to="favourite/performers">Performers</NavLink>
-            <NavLink to="favourite/recordings">Recordings</NavLink>
+            <NavLink to="favourite/performers">
+              Performers
+            </NavLink>
+            <NavLink to="favourite/recordings">
+              Recordings
+            </NavLink>
             <NavLink to="favourite/works">Works</NavLink>
             <NavLink to="favourite/composers">Composers</NavLink>
           </div>
         </div>
         {/* 创建的播放列表 */}
         <div className="mt-4">
-          <NavLink to="/create/playlists">Playlists Created</NavLink>
+          <NavLink to="/create/playlists">
+            Playlists Created
+          </NavLink>
         </div>
       </div>
     </div>
