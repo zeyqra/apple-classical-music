@@ -35,7 +35,8 @@ export default {
   unfavouriteTrack: data => del('/favourite/track', data),
   // 收藏录音
   favouriteRecording: data => put('/favourite/recording', data),
-  unfavouriteRecording: data => del('/favourite/recording', data),
+  unfavouriteRecording: data =>
+    del('/favourite/recording', data),
   // 收藏作品
   favouriteWork: data => put('/favourite/work', data),
   unfavouriteWork: data => del('/favourite/work', data),
@@ -44,7 +45,8 @@ export default {
   unfavouriteComposer: data => del('/favourite/composer', data),
   // 收藏演奏者
   favouritePerformer: data => put('/favourite/performer', data),
-  unfavouritePerformer: data => del('/favourite/performer', data),
+  unfavouritePerformer: data =>
+    del('/favourite/performer', data),
   // 作品详情
   work: params => get(`/work/${params.id}`),
   // 录音详情
@@ -77,4 +79,6 @@ export default {
   editPlaylist: data => put('/playlist/edit', data),
   // 从歌单移除曲目
   removeTrackFromPlaylist: data => del('/playlist/track', data),
+  // 搜索提示
+  searchTips: params => get(`/searchTips?query=${params.query}`),
 }

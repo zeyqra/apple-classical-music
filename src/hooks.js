@@ -1,4 +1,9 @@
-import { useEffect, useSyncExternalStore } from 'react'
+import {
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react'
 import api from './api'
 import { useNavigate } from 'react-router-dom'
 import { usePlayer } from './PlayerContext'
@@ -270,5 +275,34 @@ export const useActions = () => {
     deletePlaylist,
     editPlaylist,
     removeTrackFromPlaylist,
+  }
+}
+
+export const useDebounce = (target, delay) => {
+  const [value, setValue] = useState(target)
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setValue(target)
+    }, delay)
+    return () => clearTimeout(timer)
+  }, [target, delay])
+
+  return value
+}
+
+export const useDebounceFn = (target, delay) => {
+  const timer = useRef(null)
+
+  // 组件卸载时清理定时器
+  useEffect(() => {
+    return () => clearTimeout(timer.current)
+  }, [])
+
+  return () => {
+    // 每次调用防抖函数时，取消上一次定时器。
+    clearTimeout(timer.current)
+    timer.current = setTimeout(() => {
+      target()
+    }, delay)
   }
 }
