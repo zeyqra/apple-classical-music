@@ -1,8 +1,18 @@
 const VerticalList = ({ list, activeId, onItemClick }) => {
   return (
     <div className="bg-white divide-y">
-      {list.map(({ id, title, subTitle, description }) => (
-        <div key={id} onClick={() => onItemClick({ id })}>
+      {list.map(({ id, title, subTitle, description, type }) => (
+        <div
+          key={`${type}-${id}`}
+          onClick={() =>
+            onItemClick({
+              id,
+              title,
+              subTitle,
+              description,
+              type,
+            })
+          }>
           {subTitle && (
             <div className="truncate">{subTitle}</div>
           )}

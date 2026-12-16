@@ -81,4 +81,6 @@ export default {
   removeTrackFromPlaylist: data => del('/playlist/track', data),
   // 搜索提示
   searchTips: params => get(`/searchTips?query=${params.query}`),
+  // 搜索
+  search: params => get(`/search?query=${params.query}`),
 }
