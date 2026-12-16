@@ -1,3 +1,11 @@
+const EMPTY_QUERY = {
+  data: null,
+  error: null,
+  status: 'idle',
+  invalidated: false,
+  fetchInvalid: false,
+}
+
 export class QueryClient {
   queryCache = new Map()
 
@@ -93,9 +101,12 @@ export class QueryClient {
     }
   }
 
-  subscribe(queryKey, listener) {
+  subscribe(queryKey, listener, initialData) {
+    if (!this.hasKey(queryKey)) {
+      this.initQuery({ queryKey, initialData })
+    }
+
     const query = this.getQuery(queryKey)
-    if (!query) return () => {}
     query.listeners.add(listener)
 
     return () => {

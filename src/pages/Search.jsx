@@ -6,11 +6,14 @@ import api from '../api'
 const Search = () => {
   const [searhParams] = useSearchParams()
   const query = searhParams.get('query')
-  console.log('console: q', query)
-  // const { data: searchResult } = useQuery({
-  //   queryFn: api.search,
-  //   queryKey: ['search', query],
-  // })
+  const { data: searchResult } =
+    useQuery({
+      queryFn: () => api.search({ query }),
+      queryKey: ['search', query],
+      enabled: !!query,
+    }) || {}
+  console.log('console: query', query)
+  console.log('console: searchResult', searchResult)
 
   const recentlySearches =
     JSON.parse(
@@ -18,11 +21,17 @@ const Search = () => {
     ) || []
   return (
     <div>
-      <div>Recently Searched</div>
-      <CardList
-        list={recentlySearches}
-        onItemClick={({ id }) => {}}
-      />
+      {query ? (
+        JSON.stringify(searchResult)
+      ) : (
+        <>
+          <div>Recently Searched</div>
+          <CardList
+            list={recentlySearches}
+            onItemClick={({ id }) => {}}
+          />
+        </>
+      )}
     </div>
   )
 }

@@ -1,5 +1,6 @@
 import {
   useEffect,
+  useMemo,
   useRef,
   useState,
   useSyncExternalStore,
@@ -14,22 +15,43 @@ export const useQuery = ({
   queryFn,
   initialData,
   mapper,
+  enabled = true,
 }) => {
-  queryClient.initQuery({ queryKey, initialData })
+  const initialQuery = useMemo(
+    () => ({
+      data: initialData || null,
+      error: null,
+      status: 'idle',
+      invalidated: false,
+      requestId: 0,
+      fetchInvalid: false,
+    }),
+    [JSON.stringify(queryKey), initialData]
+  )
 
   const query = useSyncExternalStore(
-    listener => queryClient.subscribe(queryKey, listener),
-    () => queryClient.getSnapshot(queryKey)
+    listener =>
+      enabled
+        ? queryClient.subscribe(queryKey, listener, initialData)
+        : () => {},
+    () => queryClient.getSnapshot(queryKey) ?? initialQuery
   )
 
   useEffect(() => {
+    if (!enabled) return
     queryClient.fetchQuery({
       queryKey,
       queryFn,
       initialData,
       mapper,
     })
-  }, [queryKey, queryFn, query.invalidated, query.fetchInvalid])
+  }, [
+    JSON.stringify(queryKey),
+    queryFn,
+    query?.invalidated,
+    query?.fetchInvalid,
+    enabled,
+  ])
 
   return query
 }
@@ -78,7 +100,8 @@ export const useStatus = () => {
     },
   })
 
-  const relations = data || {}
+  const relations = data
+  console.log('console: relations', relations)
   const libraryTrackIds = relations.libraryTrackIds
   const libraryAlbumIds = relations.libraryAlbumIds
   const favouriteTrackIds = relations.favouriteTrackIds
