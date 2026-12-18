@@ -101,7 +101,6 @@ export const useStatus = () => {
   })
 
   const relations = data
-  console.log('console: relations', relations)
   const libraryTrackIds = relations.libraryTrackIds
   const libraryAlbumIds = relations.libraryAlbumIds
   const favouriteTrackIds = relations.favouriteTrackIds

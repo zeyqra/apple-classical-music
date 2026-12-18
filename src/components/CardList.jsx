@@ -1,8 +1,10 @@
 const CardList = ({ list, activeId, onItemClick }) => {
   return (
     <div className="bg-white divide-y">
-      {list.map(({ id, title, subTitle, description }) => (
-        <div key={id} onClick={() => onItemClick({ id })}>
+      {list.map(({ id, title, subTitle, description, type }) => (
+        <div
+          key={`${type}-${id}`}
+          onClick={() => onItemClick({ id })}>
           {subTitle && (
             <div className="truncate">{subTitle}</div>
           )}

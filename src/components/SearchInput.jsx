@@ -1,8 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import api from '../api'
 import { useActions, useDebounce } from '../hooks'
-import VerticalList from './VerticalList'
-import { useLocation, useNavigate } from 'react-router-dom'
+import HoverList from './HoverList'
+import {
+  useLocation,
+  useNavigate,
+  useSearchParams,
+} from 'react-router-dom'
+import { addToLocalStorage } from '../utils'
 
 const SearchInput = () => {
   const [text, setText] = useState('')
@@ -16,8 +21,13 @@ const SearchInput = () => {
     setTips(result)
   }
 
+  const [searchParams, setSearchParams] = useSearchParams()
   useEffect(() => {
-    if (debouncedText.trim() === '') return setTips([])
+    if (debouncedText.trim() === '') {
+      setTips([])
+      setSearchParams({})
+      return
+    }
     fetchTips()
   }, [debouncedText])
 
@@ -63,6 +73,24 @@ const SearchInput = () => {
 
     setTipsVisible(false)
     navigate(`/search?query=${text.trim()}`)
+  }
+
+  const handleTipClick = item => {
+    let type = item.type
+    let id = item.id
+    if (type === 'track') {
+      type = 'album'
+      id = tips.find(
+        t => t.type === item.type && t.id === item.id
+      ).album_id
+    }
+    navigateTo({ type, id })
+
+    addToLocalStorage({
+      key: `recentlySearched_userId_${1}`,
+      value: item,
+      maxSize: 9,
+    })
   }
 
   const tipsConverted = tips.map(t => {
@@ -151,40 +179,9 @@ const SearchInput = () => {
           <div
             ref={tipsRef}
             className="absolute left-0 top-0 w-65 overflow-hidden tipsRef border-2">
-            <VerticalList
+            <HoverList
               list={tipsConverted}
-              onItemClick={item => {
-                let type = item.type
-                let id = item.id
-                if (type === 'track') {
-                  type = 'album'
-                  id = tips.find(
-                    t => t.type === item.type && t.id === item.id
-                  ).album_id
-                }
-                navigateTo({ type, id })
-
-                const searches =
-                  JSON.parse(
-                    localStorage.getItem(
-                      `recentlySearched_userId_${1}`
-                    )
-                  ) || []
-
-                localStorage.setItem(
-                  `recentlySearched_userId_${1}`,
-                  JSON.stringify([
-                    item,
-                    ...searches.filter(
-                      s =>
-                        !(
-                          s.type === item.type &&
-                          s.id === item.id
-                        )
-                    ),
-                  ])
-                )
-              }}
+              onItemClick={item => handleTipClick(item)}
             />
           </div>
         </div>

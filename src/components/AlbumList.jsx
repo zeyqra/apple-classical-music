@@ -6,11 +6,15 @@ const AlbumList = ({ list }) => {
 
   return (
     <div>
-      {list.map(({ id, title, performers = [] }) => (
+      {list.map(({ id, title, performers, track_count }) => (
         <div key={id}>
           <span
             onClick={() => navigateTo({ type: 'album', id })}>
-            {title} ({performers.map(p => p.name).join(', ')})
+            {title}{' '}
+            {performers?.length
+              ? `[${performers.map(p => p.name).join(', ')}]`
+              : null}
+            {track_count ? `[${track_count}]` : null}
           </span>
           <button
             onClick={() =>

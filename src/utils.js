@@ -58,7 +58,10 @@ export const tracksGroupByRecording = tracks => {
   const tracksGroup = []
   for (let i = 0; i < tracks.length; i++) {
     tracksGroup.push(tracks[i])
-    if (tracks[i].recording_id !== tracks[i + 1]?.recording_id || i === tracks.length) {
+    if (
+      tracks[i].recording_id !== tracks[i + 1]?.recording_id ||
+      i === tracks.length
+    ) {
       const {
         recording_id,
         composer_id,
@@ -93,7 +96,10 @@ export const tracksGroupByAlbum = tracks => {
   const tracksGroup = []
   for (let i = 0; i < tracks.length; i++) {
     tracksGroup.push(tracks[i])
-    if (tracks[i].album_id !== tracks[i + 1]?.album_id || i === tracks.length) {
+    if (
+      tracks[i].album_id !== tracks[i + 1]?.album_id ||
+      i === tracks.length
+    ) {
       const { album_id, album_title } = tracks[i]
       albumsGroup.push({
         album: {
@@ -107,4 +113,19 @@ export const tracksGroupByAlbum = tracks => {
   }
 
   return albumsGroup
+}
+
+export const addToLocalStorage = ({ key, value, maxSize }) => {
+  const searches = JSON.parse(localStorage.getItem(key)) || []
+
+  const newSearches = [
+    value,
+    ...searches.filter(
+      s => !(s.type === value.type && s.id === value.id)
+    ),
+  ]
+
+  if (newSearches.length > maxSize) newSearches.length = maxSize
+
+  localStorage.setItem(key, JSON.stringify(newSearches))
 }

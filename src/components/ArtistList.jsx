@@ -1,24 +1,20 @@
 import { useActions } from '../hooks'
 
-const Artist = ({ list }) => {
+const Artist = ({ list, onItemClick }) => {
   const { navigateTo } = useActions()
 
   return (
     <div>
-      {list.map(({ id, name, roles }) => (
+      {list.map(item => (
         <div
-          key={id + ' ' + roles?.join(',')}
-          onClick={() =>
-            navigateTo({
-              type:
-                roles?.includes('Composer') || !roles
-                  ? 'composer'
-                  : 'performer',
-              id: id,
-            })
-          }>
+          key={item.type + '-' + item.id}
+          onClick={() => {
+            navigateTo({ type: item.type, id: item.id })
+            onItemClick(item)
+          }}>
           <span>
-            {name} {roles ? `[${roles.join(', ')}]` : null}
+            {item.name}{' '}
+            {item.roles ? `[${item.roles.join(', ')}]` : null}
           </span>
         </div>
       ))}

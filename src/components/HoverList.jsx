@@ -1,4 +1,4 @@
-const VerticalList = ({ list, activeId, onItemClick }) => {
+const SelectList = ({ list, activeId, onItemClick }) => {
   return (
     <div className="bg-white divide-y">
       {list.map(({ id, title, subTitle, description, type }) => (
@@ -28,4 +28,4 @@ const VerticalList = ({ list, activeId, onItemClick }) => {
   )
 }
 
-export default VerticalList
+export default SelectList
