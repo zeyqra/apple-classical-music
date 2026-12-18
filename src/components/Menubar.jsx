@@ -13,6 +13,7 @@ const Menubar = () => {
       <div className="overflow-y-auto">
         <div className="flex flex-col">
           <NavLink to="/">Home</NavLink>
+          <NavLink to="/browse">Browse</NavLink>
         </div>
         {/* 资料库 */}
         <div>

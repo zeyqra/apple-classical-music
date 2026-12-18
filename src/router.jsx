@@ -21,6 +21,8 @@ import FavouriteRecordings from './pages/FavouriteRecordings'
 import FavouriteWorks from './pages/FavouriteWorks'
 import CreatedPlaylists from './pages/CreatedPlaylists'
 import Search from './pages/Search'
+import Browse from './pages/Browse'
+import BrowseList from './pages/BrowseList'
 
 const router = createBrowserRouter([
   {
@@ -104,6 +106,14 @@ const router = createBrowserRouter([
       {
         path: '/search',
         element: <Search />,
+      },
+      {
+        path: '/browse',
+        element: <Browse />,
+      },
+      {
+        path: '/browse/composers',
+        element: <BrowseList />,
       },
     ],
   },

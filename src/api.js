@@ -85,4 +85,8 @@ export default {
   searchDiscover: () => get(`/searchDiscover`),
   // 搜索
   search: params => get(`/search?query=${params.query}`),
+  // 作曲家
+  composers: () => get(`/composers`),
+  // 乐器
+  instruments: () => get(`/instruments`),
 }
