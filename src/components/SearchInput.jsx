@@ -25,7 +25,10 @@ const SearchInput = () => {
   useEffect(() => {
     if (debouncedText.trim() === '') {
       setTips([])
-      setSearchParams({})
+      setSearchParams(params => {
+        params.delete('query')
+        return params
+      })
       return
     }
     fetchTips()

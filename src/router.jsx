@@ -23,6 +23,7 @@ import CreatedPlaylists from './pages/CreatedPlaylists'
 import Search from './pages/Search'
 import Browse from './pages/Browse'
 import BrowseList from './pages/BrowseList'
+import Instrument from './pages/instrument'
 
 const router = createBrowserRouter([
   {
@@ -114,6 +115,30 @@ const router = createBrowserRouter([
       {
         path: '/browse/composers',
         element: <BrowseList />,
+      },
+      {
+        path: '/browse/conductors',
+        element: <BrowseList />,
+      },
+      {
+        path: '/browse/orchestras',
+        element: <BrowseList />,
+      },
+      {
+        path: '/browse/soloists',
+        element: <BrowseList />,
+      },
+      {
+        path: '/browse/ensembles',
+        element: <BrowseList />,
+      },
+      {
+        path: '/browse/choirs',
+        element: <BrowseList />,
+      },
+      {
+        path: '/browse/instrument/:role',
+        element: <Instrument />,
       },
     ],
   },

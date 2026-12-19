@@ -87,6 +87,13 @@ export default {
   search: params => get(`/search?query=${params.query}`),
   // 作曲家
   composers: () => get(`/composers`),
+  // 演奏者
+  conductors: () => get(`/conductors`),
+  orchestras: () => get(`/orchestras`),
+  soloists: () => get(`/soloists`),
+  ensembles: () => get(`/ensembles`),
+  choirs: () => get(`/choirs`),
   // 乐器
   instruments: () => get(`/instruments`),
+  instrument: params => get(`/instrument/${params.role}`),
 }

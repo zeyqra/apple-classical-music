@@ -1,34 +1,46 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useActions, useQuery } from '../hooks'
 import api from '../api'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 
 const Browse = () => {
-  const [currentId, setCurrentId] = useState(0)
-  const handleTabClick = id => {
-    setCurrentId(id)
+  const [searchParam, setSearchParam] = useSearchParams()
+  const currentTab = searchParam.get('tab')
+  const handleTabClick = tab => {
+    setSearchParam({ tab }, { replace: true })
   }
   const { data: instruments } = useQuery({
-    queryKey: ['roles'],
+    queryKey: ['instruments'],
     queryFn: api.instruments,
     initialData: [],
-    enabled: currentId === 3,
+    enabled: currentTab === 'instruments',
   })
 
-  const { navigateTo } = useActions()
   const navigate = useNavigate()
+
+  useEffect(() => {
+    if (currentTab) return
+    setSearchParam({ tab: 'catalog' }, { replace: true })
+  }, [])
+
   return (
     <div>
       <div>
-        <span onClick={() => handleTabClick(0)}>Catalog</span>
-        <span onClick={() => handleTabClick(1)}>Playlists</span>
-        <span onClick={() => handleTabClick(2)}>Performers</span>
-        <span onClick={() => handleTabClick(3)}>
+        <span onClick={() => handleTabClick('catalog')}>
+          Catalog
+        </span>
+        <span onClick={() => handleTabClick('playlists')}>
+          Playlists
+        </span>
+        <span onClick={() => handleTabClick('performers')}>
+          Performers
+        </span>
+        <span onClick={() => handleTabClick('instruments')}>
           Instruments
         </span>
       </div>
 
-      {currentId === 0 && (
+      {currentTab === 'catalog' && (
         <div>
           <div onClick={() => navigate('/browse/composers')}>
             Composers
@@ -38,7 +50,7 @@ const Browse = () => {
         </div>
       )}
 
-      {currentId === 1 && (
+      {currentTab === 'playlist' && (
         <div>
           <div>Composers Essentials</div>
           <div>Artists Essentials</div>
@@ -48,20 +60,35 @@ const Browse = () => {
         </div>
       )}
 
-      {currentId === 2 && (
+      {currentTab === 'performers' && (
         <div>
-          <div>Conductors</div>
-          <div>Orchestras</div>
-          <div>Soloists</div>
-          <div>Ensembles</div>
-          <div>Choirs</div>
+          <div onClick={() => navigate(`/browse/conductors`)}>
+            Conductors
+          </div>
+          <div onClick={() => navigate(`/browse/orchestras`)}>
+            Orchestras
+          </div>
+          <div onClick={() => navigate(`/browse/soloists`)}>
+            Soloists
+          </div>
+          <div onClick={() => navigate(`/browse/ensembles`)}>
+            Ensembles
+          </div>
+          <div onClick={() => navigate(`/browse/choirs`)}>
+            Choirs
+          </div>
         </div>
       )}
 
-      {currentId === 3 && (
+      {currentTab === 'instruments' && (
         <div>
           {instruments.map(r => (
-            <div>{r}</div>
+            <div
+              onClick={() =>
+                navigate(`/browse/instrument/${r}`)
+              }>
+              {r}
+            </div>
           ))}
         </div>
       )}
