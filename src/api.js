@@ -96,4 +96,10 @@ export default {
   // 乐器
   instruments: () => get(`/instruments`),
   instrument: params => get(`/instrument/${params.role}`),
+  // 登录
+  login: data => post(`/auth/login`, data),
+  // 用户信息
+  me: () => get(`/auth/me`),
+  // 登出
+  logout: () => post(`/auth/logout`),
 }

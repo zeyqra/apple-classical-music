@@ -3,8 +3,15 @@ import ProgressBar from './ProgressBar'
 import VolBar from './VolBar'
 import { usePlayer } from '../PlayerContext.jsx'
 import Controller from './Controller'
+import Dialog from './Dialog.jsx'
+import { useState } from 'react'
+import api from '../api.js'
 
 const Header = () => {
+  const [isLoginOpen, setIsLoginOpen] = useState(false)
+  const [loginEmail, setLoginEmail] = useState('')
+  const [loginPassword, setLoginPassword] = useState('')
+
   const { controller, track, progress, volumn } = usePlayer()
 
   const setIsSbOpen = useStore(state => state.setIsSbOpen)
@@ -21,6 +28,19 @@ const Header = () => {
     if (isSbOpen && sbType === 'info') setIsSbOpen(false)
     setSbType('info')
   }
+
+  const handleLoginSubmit = async () => {
+    if (!loginEmail.trim() || !loginPassword.trim()) return
+    await api.login({
+      email: loginEmail,
+      password: loginPassword,
+    })
+  }
+
+  const handleLogoutClick = async () => {
+    await api.logout()
+  }
+
   return (
     <div className="flex justify-between border-b border-zinc-500">
       {/* 按钮 */}
@@ -66,6 +86,30 @@ const Header = () => {
       {/* lyric queue*/}
       <button onClick={handleInfoClick}>INFO</button>
       <button onClick={handleQueueClick}>QEN</button>
+      {/* login userInfo */}
+      <button onClick={() => setIsLoginOpen(true)}>Login</button>
+      <button onClick={handleLogoutClick}>Logout</button>
+
+      <Dialog isOpen={isLoginOpen}>
+        <div className="flex flex-col">
+          <button onClick={() => setIsLoginOpen(false)}>
+            ❎
+          </button>
+          <input
+            type="email"
+            placeholder="email"
+            value={loginEmail}
+            onChange={e => setLoginEmail(e.target.value)}
+          />
+          <input
+            type="password"
+            placeholder="password"
+            value={loginPassword}
+            onChange={e => setLoginPassword(e.target.value)}
+          />
+          <button onClick={handleLoginSubmit}>Continue</button>
+        </div>
+      </Dialog>
     </div>
   )
 }
