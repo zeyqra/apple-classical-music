@@ -22,7 +22,7 @@ export const useQuery = ({
       data: initialData || null,
       error: null,
       status: 'idle',
-      invalidated: false,
+      invalidated: true,
       requestId: 0,
       fetchInvalid: false,
     }),
@@ -57,6 +57,11 @@ export const useQuery = ({
 }
 
 export const useStatus = () => {
+  const { data: me } = useQuery({
+    queryKey: ['me'],
+    queryFn: api.me,
+  })
+
   const { data } = useQuery({
     queryKey: ['relations'],
     queryFn: api.relations,
@@ -98,6 +103,7 @@ export const useStatus = () => {
         favouritePerformerIds: new Set(favouritePerformerIds),
       }
     },
+    enabled: !!me,
   })
 
   const relations = data

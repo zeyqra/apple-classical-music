@@ -4,6 +4,11 @@ import { useActions, useQuery, useStatus } from '../hooks'
 import api from '../api'
 
 const Menu = ({ actions, target }) => {
+  const { data: me } = useQuery({
+    queryKey: ['me'],
+    queryFn: api.me,
+  })
+
   const { id, type, album_id, recording_id, playlist_id } =
     target
   const [isOpen, setIsOpen] = useState(false)
@@ -15,6 +20,8 @@ const Menu = ({ actions, target }) => {
   const { data: createdPlaylists } = useQuery({
     queryKey: ['createdPlaylists'],
     queryFn: api.createdPlaylists,
+    initialData: [],
+    enabled: !!me,
   })
 
   const handleTriggerClick = e => {
@@ -46,7 +53,7 @@ const Menu = ({ actions, target }) => {
             className="fixed bg-white border-2"
             style={{ left: xy.x + 5, top: xy.y + 5 }}>
             {actions.map(action => {
-              if (action === 'EDIT_PLAYLIST')
+              if (action === 'EDIT_PLAYLIST' && me)
                 return (
                   <div
                     onClick={() =>
@@ -59,13 +66,13 @@ const Menu = ({ actions, target }) => {
                     Edit
                   </div>
                 )
-              if (action === 'DELETE_PLAYLIST')
+              if (action === 'DELETE_PLAYLIST' && me)
                 return (
                   <div onClick={() => deletePlaylist({ id })}>
                     Delete
                   </div>
                 )
-              if (action === 'REMOVE_FROM_PLAYLIST')
+              if (action === 'REMOVE_FROM_PLAYLIST' && me)
                 return (
                   <div
                     onClick={() =>
@@ -88,7 +95,8 @@ const Menu = ({ actions, target }) => {
                 )
               if (
                 action === 'TOGGLE_LIBRARY' &&
-                !isInLibrary({ id, type })
+                !isInLibrary({ id, type }) &&
+                me
               )
                 return (
                   <div
@@ -98,7 +106,8 @@ const Menu = ({ actions, target }) => {
                 )
               if (
                 action === 'TOGGLE_LIBRARY' &&
-                isInLibrary({ id, type })
+                isInLibrary({ id, type }) &&
+                me
               )
                 return (
                   <div
@@ -108,7 +117,7 @@ const Menu = ({ actions, target }) => {
                     Remove from Library
                   </div>
                 )
-              if (action === 'ADD_TO_PLAYLIST')
+              if (action === 'ADD_TO_PLAYLIST' && me)
                 return (
                   <div>
                     <div>Add to Playlist:</div>
@@ -171,7 +180,8 @@ const Menu = ({ actions, target }) => {
                 )
               if (
                 action === 'TOGGLE_FAVOURITE' &&
-                !isFavourite({ id, type })
+                !isFavourite({ id, type }) &&
+                me
               )
                 return (
                   <div onClick={() => favourite({ id, type })}>
@@ -180,7 +190,8 @@ const Menu = ({ actions, target }) => {
                 )
               if (
                 action === 'TOGGLE_FAVOURITE' &&
-                isFavourite({ id, type })
+                isFavourite({ id, type }) &&
+                me
               )
                 return (
                   <div onClick={() => unfavourite({ id, type })}>

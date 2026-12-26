@@ -6,11 +6,18 @@ import Controller from './Controller'
 import Dialog from './Dialog.jsx'
 import { useState } from 'react'
 import api from '../api.js'
+import { useQuery } from '../hooks.js'
+import { queryClient } from '../QueryClient.js'
 
 const Header = () => {
   const [isLoginOpen, setIsLoginOpen] = useState(false)
   const [loginEmail, setLoginEmail] = useState('')
   const [loginPassword, setLoginPassword] = useState('')
+
+  const { data: me } = useQuery({
+    queryKey: ['me'],
+    queryFn: api.me,
+  })
 
   const { controller, track, progress, volumn } = usePlayer()
 
@@ -31,14 +38,27 @@ const Header = () => {
 
   const handleLoginSubmit = async () => {
     if (!loginEmail.trim() || !loginPassword.trim()) return
-    await api.login({
+    const me = await api.login({
       email: loginEmail,
       password: loginPassword,
     })
+    queryClient.setQueryData({ queryKey: ['me'], updater: me })
   }
 
   const handleLogoutClick = async () => {
     await api.logout()
+    queryClient.setQueryData({ queryKey: ['me'], updater: null })
+    queryClient.resetQuery(['relations'])
+    queryClient.resetQuery(['CreatedPlaylists'])
+    queryClient.resetQuery(['favouriteAlbums'])
+    queryClient.resetQuery(['favouriteComposers'])
+    queryClient.resetQuery(['favouritePerformers'])
+    queryClient.resetQuery(['favouritePlaylists'])
+    queryClient.resetQuery(['favouriteRecordings'])
+    queryClient.resetQuery(['favouriteTracks'])
+    queryClient.resetQuery(['favouriteWorks'])
+    queryClient.resetQuery(['libraryAlbums'])
+    queryClient.resetQuery(['libraryTracks'])
   }
 
   return (
@@ -87,8 +107,17 @@ const Header = () => {
       <button onClick={handleInfoClick}>INFO</button>
       <button onClick={handleQueueClick}>QEN</button>
       {/* login userInfo */}
-      <button onClick={() => setIsLoginOpen(true)}>Login</button>
-      <button onClick={handleLogoutClick}>Logout</button>
+      {!me && (
+        <button onClick={() => setIsLoginOpen(true)}>
+          Login
+        </button>
+      )}
+      {!!me && (
+        <div>
+          <span>{me.name}</span>
+          <button onClick={handleLogoutClick}>Logout</button>
+        </div>
+      )}
 
       <Dialog isOpen={isLoginOpen}>
         <div className="flex flex-col">

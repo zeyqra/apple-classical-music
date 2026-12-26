@@ -24,6 +24,7 @@ import Search from './pages/Search'
 import Browse from './pages/Browse'
 import BrowseList from './pages/BrowseList'
 import Instrument from './pages/instrument'
+import RequireAuth from './components/RequireAuth'
 
 const router = createBrowserRouter([
   {
@@ -66,43 +67,83 @@ const router = createBrowserRouter([
       },
       {
         path: '/library/albums',
-        element: <LibraryAlbums />,
+        element: (
+          <RequireAuth>
+            <LibraryAlbums />
+          </RequireAuth>
+        ),
       },
       {
         path: '/library/tracks',
-        element: <LibraryTracks />,
+        element: (
+          <RequireAuth>
+            <LibraryTracks />
+          </RequireAuth>
+        ),
       },
       {
         path: '/favourite/albums',
-        element: <FavouriteAlbums />,
+        element: (
+          <RequireAuth>
+            <FavouriteAlbums />
+          </RequireAuth>
+        ),
       },
       {
         path: '/favourite/playlists',
-        element: <FavouritePlaylists />,
+        element: (
+          <RequireAuth>
+            <FavouritePlaylists />
+          </RequireAuth>
+        ),
       },
       {
         path: '/favourite/tracks',
-        element: <FavouriteTracks />,
+        element: (
+          <RequireAuth>
+            <FavouriteTracks />
+          </RequireAuth>
+        ),
       },
       {
         path: '/favourite/performers',
-        element: <FavouritePerformers />,
+        element: (
+          <RequireAuth>
+            <FavouritePerformers />
+          </RequireAuth>
+        ),
       },
       {
         path: '/favourite/recordings',
-        element: <FavouriteRecordings />,
+        element: (
+          <RequireAuth>
+            <FavouriteRecordings />
+          </RequireAuth>
+        ),
       },
       {
         path: '/favourite/works',
-        element: <FavouriteWorks />,
+        element: (
+          <RequireAuth>
+            <FavouriteWorks />
+          </RequireAuth>
+        ),
       },
       {
         path: '/favourite/composers',
-        element: <FavouriteComposers />,
+        element: (
+          <RequireAuth>
+            <FavouriteComposers />
+          </RequireAuth>
+        ),
       },
       {
         path: '/create/playlists',
-        element: <CreatedPlaylists />,
+        element: (
+          <RequireAuth>
+            <CreatedPlaylists />
+          </RequireAuth>
+        ),
       },
       {
         path: '/search',

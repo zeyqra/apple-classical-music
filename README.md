@@ -80,7 +80,7 @@ recordings[]:
 /rmovement/:rmovement_id/audio
 
 后端先采用 Node.js + Express + SQLite（better-sqlite3），不引入 ORM，先搭出最小可用架构。
-仿照AMC官网实现了一个全栈的古典乐音乐Webapp
+仿照AMC官网全栈实现了的古典乐音乐Webapp，还原了AMC官网的几乎全部功能。
 完善的播放器功能实现 播放控制、列队管理、播放模式等
 完善的古典乐数据库建模（作品、作曲家、录音、曲目、专辑、歌单、演奏者、角色等）和相关的各种查询和操作
 主页、浏览页、资料库模块、收藏模块、歌单管理、全局搜索、音乐播放器

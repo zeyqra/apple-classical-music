@@ -9,10 +9,31 @@ const EMPTY_QUERY = {
 export class QueryClient {
   queryCache = new Map()
 
+  resetQuery(queryKey) {
+    if (!this.hasKey(queryKey)) return
+    const {
+      initialData = null,
+      listeners,
+      status,
+    } = this.getQuery(queryKey)
+    this.setQuery(queryKey, {
+      initialData,
+      data: initialData,
+      error: null,
+      status: 'idle',
+      invalidated: true,
+      listeners,
+      requestId: 0,
+      fetchInvalid: status === 'pending' ? true : false,
+    })
+    this.notify(queryKey)
+  }
+
   initQuery({ queryKey, initialData }) {
     if (this.hasKey(queryKey)) return
 
     this.setQuery(queryKey, {
+      initialData,
       data: initialData,
       error: null,
       status: 'idle',
@@ -38,7 +59,7 @@ export class QueryClient {
         typeof updater === 'function'
           ? updater(query.data)
           : updater,
-      status: 'idle',
+      status: 'success',
       invalidated: false,
       requestId: query.requestId + 1, // 无效化旧请求结果
     })
@@ -54,7 +75,7 @@ export class QueryClient {
       ...query,
       invalidated: true,
       requestId: query.requestId + 1,
-      fetchInvalid: query.status === 'fetch' ? true : false,
+      fetchInvalid: query.status === 'pending' ? true : false,
     })
     this.notify(queryKey)
   }
@@ -64,14 +85,14 @@ export class QueryClient {
     const query = this.getQuery(queryKey)
     const { invalidated, status, fetchInvalid } = query
     if (!invalidated) return
-    if (status === 'fetch' && !fetchInvalid) return
+    if (status === 'pending' && !fetchInvalid) return
     if (status === 'error') return
 
     const requestId = query.requestId + 1
     try {
       this.setQuery(queryKey, {
         ...query,
-        status: 'fetch',
+        status: 'pending',
         requestId,
       })
       this.notify(queryKey)
@@ -83,8 +104,9 @@ export class QueryClient {
         this.setQuery(queryKey, {
           ...newQuery,
           data: mapper ? mapper(result) : result,
-          status: 'idle',
+          status: 'success',
           invalidated: false,
+          fetchInvalid: false,
         })
         this.notify(queryKey)
       }
