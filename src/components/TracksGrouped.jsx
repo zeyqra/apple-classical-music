@@ -51,7 +51,17 @@ const TracksGrouped = ({
                     </span>
                   </div>
                   <div className="text-zinc-600">
-                    {performers.map(p => p.name).join(' / ')}
+                    {performers.map(p => (
+                      <span
+                        onClick={() =>
+                          navigateTo({
+                            type: 'performer',
+                            id: p.id,
+                          })
+                        }>
+                        {p.name}{' '}
+                      </span>
+                    ))}
                   </div>
                 </div>
                 <Menu

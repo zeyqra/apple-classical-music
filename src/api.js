@@ -2,6 +2,8 @@ import { del, get, post, put } from './request'
 export default {
   // 混合列表
   mixlist: () => get('/mixlist'),
+  // 专辑列表
+  albums: () => get('/albums'),
   // 专辑详情
   album: params => get(`/album/${params.id}`),
   // 歌单详情

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useActions, useQuery, useStatus } from '../hooks'
 import api from '../api'
+import { DotsThreeIcon } from '@phosphor-icons/react'
 
 const Menu = ({ actions, target }) => {
   const { data: me } = useQuery({
@@ -25,6 +26,8 @@ const Menu = ({ actions, target }) => {
   })
 
   const handleTriggerClick = e => {
+    e.preventDefault()
+    e.stopPropagation()
     setXy({ x: e.clientX, y: e.clientY })
     setIsOpen(prev => !prev)
   }
@@ -46,7 +49,9 @@ const Menu = ({ actions, target }) => {
 
   return (
     <div className="inline-block">
-      <button onClick={handleTriggerClick}>...</button>
+      <button onClick={handleTriggerClick}>
+        <DotsThreeIcon weight="bold" color="white" />
+      </button>
       {isOpen &&
         createPortal(
           <div
