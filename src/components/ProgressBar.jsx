@@ -11,9 +11,8 @@ const ProgressBar = ({
 }) => {
   return (
     <div className={`relative ${className}`}>
-      <span className="absolute left-0 bottom-4">{displayCt}</span>
       <input
-        className="w-full"
+        className="w-full progress-slider"
         type="range"
         min="0"
         max={max ?? 0}
@@ -22,17 +21,22 @@ const ProgressBar = ({
         onChange={onChange}
         onPointerDown={onPointerDown}
         onPointerUp={onPointerUp}
-        // style={{
-        //   background: `linear-gradient(
-        //     to right,
-        //     #000 0%,
-        //     #000 ${(value / max) * 100}%,
-        //     #d1d5db ${(value / max) * 100}%,
-        //     #d1d5db 100%
-        //   )`,
-        // }}
+        style={{
+          background: `linear-gradient(
+            to right,
+            #000 0%,
+            #000 ${(value / max) * 100}%,
+            #d1d5db ${(value / max) * 100}%,
+            #d1d5db 100%
+          )`,
+        }}
       />
-      <span className="absolute right-0 bottom-4">{displayRestDt}</span>
+      <span className="absolute left-1.5 bottom-2 text-zinc-500 group-hover: opacity-100">
+        {displayCt}
+      </span>
+      <span className="absolute right-1.5 bottom-2 text-zinc-500 group-hover: opacity-100">
+        {displayRestDt}
+      </span>
       {/* {isFullPlayer && (
         <div className="flex justify-between text-xs text-zinc-500">
           <span>{displayCt}</span>

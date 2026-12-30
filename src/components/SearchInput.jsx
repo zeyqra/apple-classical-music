@@ -8,6 +8,7 @@ import {
   useSearchParams,
 } from 'react-router-dom'
 import { addToLocalStorage } from '../utils'
+import { MagnifyingGlassIcon } from '@phosphor-icons/react'
 
 const SearchInput = () => {
   const [text, setText] = useState('')
@@ -166,10 +167,15 @@ const SearchInput = () => {
   })
   return (
     // <div className="relative" ref={searchRef}>
-    <div>
+    <div className="relative">
+      <MagnifyingGlassIcon
+        className="absolute left-2 top-1/2 -translate-y-1/2"
+        size={16}
+        color="#007aff"
+      />
       <input
         ref={inputRef}
-        className=""
+        className="text-xs p-1.5 pl-7 w-full rounded-md focus:outline-4 outline-blue-400 bg-white border border-zinc-300"
         onFocus={handleInputFocus}
         onKeyDown={handleKeydown}
         placeholder="Search"

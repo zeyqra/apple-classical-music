@@ -11,16 +11,21 @@ const MainLayout = ({ header, menubar, sidebar }) => {
       {/* 右侧 */}
       <div className="w-[calc(100%-16.25rem)] flex flex-col">
         {/* 头部栏 */}
-        <header className="sticky top-0 z-50">{header}</header>
+        <header className="sticky top-0 z-10 h-14">
+          {header}
+        </header>
 
         <div className="w-full flex flex-1 overflow-hidden">
           {/* 内容 */}
-          <main className="flex-1 relative overflow-hidden">
-            <Outlet />
-          </main>
+          <div className="flex-1 relative overflow-hidden">
+            <main>
+              <Outlet />
+            </main>
+            <footer className="h-20">footer</footer>
+          </div>
 
           {/* 歌词、列队面板 */}
-          {isSbOpen && <div className="w-70">{sidebar}</div>}
+          {isSbOpen && <div className="w-75">{sidebar}</div>}
         </div>
       </div>
     </div>

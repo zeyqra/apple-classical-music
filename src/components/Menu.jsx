@@ -48,11 +48,11 @@ const Menu = ({ actions, target }) => {
   } = useActions()
 
   return (
-    <div className="inline-block">
+    <div className="flex">
       <button onClick={handleTriggerClick}>
-        <DotsThreeIcon weight="bold" color="white" />
+        <DotsThreeIcon weight="bold" />
       </button>
-      {isOpen &&
+      {!!isOpen &&
         createPortal(
           <div
             className="fixed bg-white border-2"
